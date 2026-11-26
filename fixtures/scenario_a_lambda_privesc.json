@@ -1,0 +1,185 @@
+{
+  "_meta": {
+    "synthetic": true,
+    "scenario": "A",
+    "description": "Synthetic account modelled on the public Sysdig write-up (Feb 2026): a read-only developer who may update Lambda code, where the function runs with an administrator role. No real accounts, keys or data.",
+    "expected_path": "dev-ali -> lambda:UpdateFunctionCode on report-generator -> role lambda-admin-role (AdministratorAccess)"
+  },
+  "UserDetailList": [
+    {
+      "Path": "/",
+      "UserName": "dev-ali",
+      "UserId": "AIDAEXAMPLEDEVALI0001",
+      "Arn": "arn:aws:iam::111122223333:user/dev-ali",
+      "GroupList": ["developers"],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "ReadOnlyAccess",
+          "PolicyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess"
+        }
+      ],
+      "UserPolicyList": []
+    },
+    {
+      "Path": "/",
+      "UserName": "analyst-leyla",
+      "UserId": "AIDAEXAMPLEANALYST02",
+      "Arn": "arn:aws:iam::111122223333:user/analyst-leyla",
+      "GroupList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "ReadOnlyAccess",
+          "PolicyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess"
+        }
+      ],
+      "UserPolicyList": []
+    }
+  ],
+  "GroupDetailList": [
+    {
+      "Path": "/",
+      "GroupName": "developers",
+      "GroupId": "AGPAEXAMPLEDEVELOPERS",
+      "Arn": "arn:aws:iam::111122223333:group/developers",
+      "AttachedManagedPolicies": [],
+      "GroupPolicyList": [
+        {
+          "PolicyName": "lambda-developer-access",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "lambda:GetFunction",
+                  "lambda:UpdateFunctionCode",
+                  "lambda:UpdateFunctionConfiguration"
+                ],
+                "Resource": "arn:aws:lambda:eu-west-1:111122223333:function:*"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "RoleDetailList": [
+    {
+      "Path": "/",
+      "RoleName": "lambda-admin-role",
+      "RoleId": "AROAEXAMPLELAMBDAADM1",
+      "Arn": "arn:aws:iam::111122223333:role/lambda-admin-role",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": { "Service": "lambda.amazonaws.com" },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "AdministratorAccess",
+          "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+        }
+      ],
+      "RolePolicyList": []
+    },
+    {
+      "Path": "/",
+      "RoleName": "lambda-basic-role",
+      "RoleId": "AROAEXAMPLELAMBDABAS2",
+      "Arn": "arn:aws:iam::111122223333:role/lambda-basic-role",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": { "Service": "lambda.amazonaws.com" },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "AttachedManagedPolicies": [],
+      "RolePolicyList": [
+        {
+          "PolicyName": "write-logs",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "Policies": [
+    {
+      "PolicyName": "ReadOnlyAccess",
+      "Arn": "arn:aws:iam::aws:policy/ReadOnlyAccess",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "s3:Get*",
+                  "s3:List*",
+                  "lambda:Get*",
+                  "lambda:List*",
+                  "iam:Get*",
+                  "iam:List*",
+                  "ec2:Describe*",
+                  "secretsmanager:Describe*",
+                  "secretsmanager:List*"
+                ],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "PolicyName": "AdministratorAccess",
+      "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              { "Effect": "Allow", "Action": "*", "Resource": "*" }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "LambdaFunctions": [
+    {
+      "FunctionName": "report-generator",
+      "FunctionArn": "arn:aws:lambda:eu-west-1:111122223333:function:report-generator",
+      "Role": "arn:aws:iam::111122223333:role/lambda-admin-role"
+    },
+    {
+      "FunctionName": "image-resizer",
+      "FunctionArn": "arn:aws:lambda:eu-west-1:111122223333:function:image-resizer",
+      "Role": "arn:aws:iam::111122223333:role/lambda-basic-role"
+    }
+  ]
+}

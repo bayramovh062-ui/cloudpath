@@ -1,0 +1,30 @@
+# Secrets and credentials: NEVER commit
+.env
+.env.*
+*.pem
+*.key
+.aws/
+credentials
+**/credentials.csv
+*accessKeys*
+
+# Real IAM exports from real accounts stay local. Only synthetic fixtures are committed.
+exports/
+real-data/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
