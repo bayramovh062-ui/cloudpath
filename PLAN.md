@@ -1,70 +1,57 @@
-# CloudPath: plan
+# CloudPath: plan (yenilənmiş, 29 noyabr 2026)
 
-Müsabiqə: BEU Kiberinnovasiya (qeydiyyat 5 dekabr, təqdim 14 dekabr, final 16 dekabr 2026). Fərdi iştirak.
+Müsabiqə: BEU Kiberinnovasiya. Qeydiyyat 5 dekabr, təqdim 14 dekabr, final 16 dekabr. Fərdi iştirak. Məqsəd: yer tutmaq.
 
-## Həcm
+## Strategiya
 
-**Mütləq (MVP)**
-- CloudPath: IAM JSON → qraf → hücum yolları → hazır düzəliş → əvvəl/sonra risk balı
-- QR-Guard (minimal): QR oxuma → link çıxarma → açmadan yoxlama → Azərbaycan dilində izah
-- Qrafik interfeys və 3 dəqiqəlik demo
+Bazarda oxşar alətlər var (Prowler, PMapper, Cloudsplaining, cloud-audit və s.), buna görə "ilk" və ya "analoqu yoxdur" demirik. Qalib gətirə biləcək şey **demo keyfiyyəti və aydın hekayədir**:
 
-**Vaxt qalsa:** IMDSv1 və ictimai S3 yoxlamaları, Lambda env-də açar axtarışı, düzəliş fayllarının endirilməsi
+1. Hücum zənciri giriş mərhələsi ilə birlikdə: QR fişinq → oğurlanmış giriş → bulud icazələri ilə admin olmaq.
+2. Düzəlişdən sonra yenidən yoxlama: düzəliş tətbiq olunur, eyni analiz işlədilir, yol yoxa çıxır, risk balı düşür.
+3. Interaktiv hücum təkrarı (qrafda animasiya) və "Düzəlt" düyməsi.
+4. Offline və təhlükəsiz: yalnız ixrac edilmiş JSON, canlı açar yoxdur.
+5. Azərbaycan dilində, texniki olmayan adama başa düşülən izah.
 
-**Kəsilənlər:** canlı AWS qoşulması, sandbox/screenshot müqayisəsi, imzalı QR, Telegram botu
+## Vəziyyət (HAZIR)
 
-## Qaydalar (CloudPath)
+- [x] Struktur, README, .gitignore, pytest
+- [x] IAM parser (user/group/role, inline + managed, trust, Lambda–rol əlaqəsi)
+- [x] Hücum qrafı (networkx)
+- [x] 9 qayda: LAMBDA-CODE-UPDATE, PASSROLE-LAMBDA, 7 data-driven IAM qaydası (`rules/permission_rules.py`)
+- [x] Düzəliş generatoru (açıq Deny siyasəti), düzəlişi tətbiq edib yenidən yoxlama (`fixes.verify`), risk balı
+- [x] Sintetik ssenarilər A, B, C və 20 test
+- [x] CLI: `python -m cloudpath.analyze <json> [--verify]`
 
-Əvvəl bu 6:
-1. `lambda:UpdateFunctionCode` + admin rollu Lambda (Sysdig 2026 hadisəsinin yolu)
-2. `iam:PassRole` + `lambda:CreateFunction` + `lambda:InvokeFunction`
-3. `iam:PutUserPolicy`
-4. `iam:AttachUserPolicy` / `iam:AttachRolePolicy`
-5. `iam:CreatePolicyVersion` + `iam:SetDefaultPolicyVersion`
-6. `iam:UpdateAssumeRolePolicy` + `sts:AssumeRole`
+## Qalan iş və cədvəl
 
-Sonra: `iam:CreateAccessKey`, `iam:UpdateLoginProfile`, `iam:AddUserToGroup`.
+| Tarix | İş | Nəticə |
+|---|---|---|
+| 29 noyabr - 1 dekabr | Bu mərhələni commit et. Qeydiyyat formasını doldur və göndər (son tarix 5 dekabr) | Qeydiyyat tamam |
+| 1-3 dekabr | FastAPI: `POST /analyze`, `POST /verify`, nümunə ssenariləri; CORS | Frontend üçün API |
+| 3-7 dekabr | Frontend (React + Cytoscape.js): JSON yüklə, qraf, tapıntı kartları, "Düzəlt", əvvəl/sonra, hücum təkrarı animasiyası | **7 dekabr nəzarət nöqtəsi** |
+| 7-8 dekabr | Nəzarət nöqtəsi: animasiyalı təkrar + düzəlişdən sonra yoxlama işləmirsə, vaxtı QR-Guard demosuna ver | Qərar |
+| 8-10 dekabr | QR-Guard: QR oxuma, link çıxarma, açmadan yoxlama (yönləndirmə zənciri, SSRF qoruması, domen yaşı, brend təqlidi), Azərbaycan dilində izah, test datası | Giriş modulu |
+| 10-11 dekabr | İki qatı bir hekayədə birləşdirmək ("giriş necə oğurlanır → sonra nə olur") | Tam demo |
+| 11-12 dekabr | Real IAM ixracı ilə yoxlama (sahibinin razılığı ilə), nəticə cədvəli, README, rəsmi DOCX şablonu | Sənədlər |
+| 13 dekabr | Dondur. Demo video, slaydlar. Təqdim et | Təqdim |
+| 14 dekabr | Ehtiyat gün (son tarix) | |
+| 15-16 dekabr | Demo məşqi və final | |
 
-## Test ssenariləri (sintetik)
+Fərziyyə: həftə içi 2-3 saat, həftə sonu daha çox.
 
-- A: ReadOnly + Lambda kodunu dəyişmək + admin Lambda rolu (HAZIRDIR)
-- B: `iam:PutUserPolicy` icazəsi olan developer
-- C: düzgün qurulmuş hesab (yalançı həyəcan yoxlaması)
+## Münsiflər üçün dürüst cavablar
 
-Nəticə cədvəli: ssenari / gözlənilən yol / tapılan yol / düzəlişdən sonra qalan. Rəqəmləri olduğu kimi yaz.
+- "Prowler/PMapper/cloud-audit var": var. Biz giriş mərhələsini (QR fişinq), düzəlişdən sonrakı yenidən yoxlamanı, offline işləməyi və Azərbaycan dilində izahı birləşdiririk. "İlk" demirik.
+- "Real hesabda yoxlanıb?": əsas test sintetik ssenarilərdədir. (Real ixrac yoxlanıbsa onu yaz.) Offline dizayn bilərəkdən təhlükəsizlik üçündür.
+- "Niyə QR?": QR fişinq 2026-da sürətlə artır, giriş oğurlamağın əsas yollarından biridir; CloudPath giriş oğurlansa belə zərəri məhdudlaşdırır.
+- Qaydalar beynəlxalq tədqiqatlara əsaslanır (Bishop Fox, Rhino Security, pathfinding.cloud), amma bu layihədə müstəqil yazılıb. Onların məzmununu kopyalama.
 
-## QR-Guard
+## Qaydalar
 
-- QR oxuma: opencv / pyzbar
-- Yoxlama səhifəni açmadan: yönləndirmə zənciri (max 5, timeout, JS yoxdur), daxili IP bloku (SSRF), domen yaşı (RDAP), homoqraf və brend təqlidi
-- Risk balı + Azərbaycan dilində izah
-- Test datası: ~20 təhlükəsiz + ~20 şübhəli link (şübhəliləri yalnız mətn kimi analiz et, açma)
-
-## Cədvəl
-
-| Tarix | İş |
-|---|---|
-| 27-29 noyabr | Repo, struktur, fixture A, parser (HAZIR). Qeydiyyat formasını göndər |
-| 30 noyabr - 4 dekabr | Qraf, 6 qayda, düzəliş generatoru, risk balı, fixture B və C |
-| 5-7 dekabr | Frontend: qraf, tapıntı kartları, əvvəl/sonra |
-| 8-10 dekabr | QR-Guard backend və səhifəsi, test datası |
-| 11-12 dekabr | İnteqrasiya, nəticə cədvəli, README, rəsmi DOCX şablonu |
-| 13 dekabr | Dondur (yeni funksiya yox). Demo video, slaydlar. Təqdim et |
-| 14 dekabr | Ehtiyat gün (son tarix) |
-| 15-16 dekabr | Demo məşqi və final |
-
-Dekabrın 8-nə qədər CloudPath işləmirsə, QR-Guard-ı kiçik giriş modulu kimi saxla və vaxtı CloudPath-a ver.
-
-## Münsiflər üçün cavablar
-
-- "Prowler/PMapper var": onlar texniki hesabat/qraf verir; biz hücum hekayəsi + hazır düzəliş + düzəlişdən sonra yoxlama + Azərbaycan dilində izah veririk.
-- "Real hesabda yoxlanıb?": xeyr, sintetik və lab ssenariləri üzərində. Bu, bilərəkdən offline və təhlükəsiz dizayndır.
-- "Niyə QR?": QR fişinq 2026-da sürətlə artır və giriş oğurlamağın əsas yollarından biridir; CloudPath giriş oğurlansa belə zərəri məhdudlaşdırır.
-
-## Qeydiyyatdan sonra soruşulacaqlar
-
-Təqdimat formatı (kod, demo, sənəd), 14 dekabrda nə yüklənir, qiymətləndirmə meyarları.
+- Yalnız sintetik məlumat repoya düşür. Real açar, real hesab ixracı repoya qoyulmur (`.gitignore` buna görə).
+- QR-Guard linkləri açmır, JavaScript icra etmir, daxili IP-lərə sorğunu bloklayır.
+- Fərqi şişirtmə, rəqəmləri uydurma, nəticələri olduğu kimi yaz.
 
 ## Növbəti addım
 
-`graph.py` və `rules/lambda_code_update.py`: ssenari A-dakı yolu (dev-ali → report-generator → lambda-admin-role) tapan qayda və onun testi.
+`backend/api.py` (FastAPI): `/analyze` və `/verify` endpoint-ləri, mövcud `analyze()` və `verify()` funksiyalarını çağırır.

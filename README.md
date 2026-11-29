@@ -2,12 +2,14 @@
 
 QR fişinqdən bulud hesabının ələ keçirilməsinə qədər iki qatlı müdafiə.
 
-**BEU Kiberinnovasiya 2026** müsabiqəsi üçün layihə (fərdi iştirak). Istiqamət: Şəbəkə və Sistem Təhlükəsizliyi.
+**BEU Kiberinnovasiya 2026** müsabiqəsi üçün layihə (fərdi iştirak). İstiqamət: Şəbəkə və Sistem Təhlükəsizliyi.
+
+Layihənin ətraflı izahı (başqa AI və ya yeni iştirakçı üçün): [AI_BRIEF.md](AI_BRIEF.md). Plan: [PLAN.md](PLAN.md).
 
 ## Nədir
 
-- **1-ci qat: QR-Guard.** QR koddakı linki səhifəni açmadan yoxlayır (yönləndirmə zənciri, domen yaşı, brend təqlidi) və nəticəni Azərbaycan dilində izah edir.
-- **2-ci qat: CloudPath.** AWS hesabının IAM icazələrini yalnız oxuma rejimində, ixrac edilmiş JSON ilə analiz edir. Hücumçunun giriş əldə etdikdən sonra Administrator ola biləcəyi icazə zəncirlərini tapır, hücum hekayəsi və hazır düzəliş təklif edir, düzəlişdən sonra yolun yox olduğunu yoxlayır.
+- **1-ci qat: QR-Guard.** QR koddakı linki səhifəni açmadan yoxlayır (yönləndirmə zənciri, domen yaşı, brend təqlidi) və nəticəni Azərbaycan dilində izah edir. *(hələ qurulmayıb)*
+- **2-ci qat: CloudPath.** AWS hesabının IAM icazələrini yalnız oxuma rejimində, ixrac edilmiş JSON ilə analiz edir. Hücumçunun giriş əldə etdikdən sonra Administrator ola biləcəyi icazə zəncirlərini tapır, hücum hekayəsi və hazır düzəliş (Deny siyasəti) yaradır, düzəliş tətbiq edildikdən sonra analizi yenidən işlədib yolun yox olduğunu və risk balının azaldığını göstərir.
 
 ## Təhlükəsizlik prinsipləri
 
@@ -25,19 +27,18 @@ QR fişinqdən bulud hesabının ələ keçirilməsinə qədər iki qatlı müda
 ```bash
 cd backend
 pip install -r requirements.txt
-python -m cloudpath.parser ../fixtures/scenario_a_lambda_privesc.json
+python -m cloudpath.analyze ../fixtures/scenario_b_iam_permissions.json --verify
 cd ..
 pytest
 ```
 
-## Status (27 noyabr 2026)
+## Status (29 noyabr 2026)
 
-- [x] Repo strukturu
-- [x] Sintetik ssenari A (Lambda kodu ilə privilege escalation, 2026 Sysdig hadisəsi əsasında)
-- [x] IAM parser və icazə modeli (7 test keçir)
-- [ ] Hücum qrafı və qaydalar
-- [ ] Düzəliş generatoru və risk balı
-- [ ] Frontend (qraf, tapıntı kartları)
+- [x] Repo strukturu, IAM parser, hücum qrafı
+- [x] 9 qayda (Lambda kodu dəyişmə, PassRole+Lambda, 7 IAM icazə qaydası)
+- [x] Düzəliş generatoru, düzəlişdən sonra yenidən yoxlama, risk balı
+- [x] Sintetik ssenarilər A, B, C (20 test keçir)
+- [ ] FastAPI
+- [ ] Frontend (qraf, tapıntı kartları, hücum təkrarı, "Düzəlt")
 - [ ] QR-Guard
-
-Ətraflı plan: [PLAN.md](PLAN.md)
+- [ ] Real IAM ixracı ilə yoxlama, nəticə cədvəli, sənədlər, demo

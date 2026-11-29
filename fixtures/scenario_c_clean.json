@@ -1,0 +1,124 @@
+{
+  "_meta": {
+    "synthetic": true,
+    "scenario": "C",
+    "description": "Synthetic well-configured account. Contains a CI role that may update only a non-admin function and a read-only user. CloudPath must report nothing.",
+    "expected_findings": []
+  },
+  "UserDetailList": [
+    {
+      "UserName": "ro-aysel",
+      "Arn": "arn:aws:iam::111122223333:user/ro-aysel",
+      "GroupList": [],
+      "AttachedManagedPolicies": [
+        { "PolicyName": "ReadOnlyAccess", "PolicyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess" }
+      ],
+      "UserPolicyList": []
+    },
+    {
+      "UserName": "admin-root",
+      "Arn": "arn:aws:iam::111122223333:user/admin-root",
+      "GroupList": [],
+      "AttachedManagedPolicies": [
+        { "PolicyName": "AdministratorAccess", "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess" }
+      ],
+      "UserPolicyList": []
+    }
+  ],
+  "GroupDetailList": [],
+  "RoleDetailList": [
+    {
+      "RoleName": "ci-deployer",
+      "Arn": "arn:aws:iam::111122223333:role/ci-deployer",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          { "Effect": "Allow", "Principal": { "AWS": "arn:aws:iam::111122223333:root" }, "Action": "sts:AssumeRole" }
+        ]
+      },
+      "AttachedManagedPolicies": [],
+      "RolePolicyList": [
+        {
+          "PolicyName": "deploy-image-resizer-only",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "lambda:UpdateFunctionCode",
+                "Resource": "arn:aws:lambda:eu-west-1:111122223333:function:image-resizer"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "RoleName": "lambda-basic-role",
+      "Arn": "arn:aws:iam::111122223333:role/lambda-basic-role",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          { "Effect": "Allow", "Principal": { "Service": "lambda.amazonaws.com" }, "Action": "sts:AssumeRole" }
+        ]
+      },
+      "AttachedManagedPolicies": [],
+      "RolePolicyList": [
+        {
+          "PolicyName": "write-logs",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              { "Effect": "Allow", "Action": ["logs:CreateLogStream", "logs:PutLogEvents"], "Resource": "*" }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "Policies": [
+    {
+      "PolicyName": "ReadOnlyAccess",
+      "Arn": "arn:aws:iam::aws:policy/ReadOnlyAccess",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["s3:Get*", "s3:List*", "lambda:Get*", "lambda:List*", "iam:Get*", "iam:List*", "ec2:Describe*"],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "PolicyName": "AdministratorAccess",
+      "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [{ "Effect": "Allow", "Action": "*", "Resource": "*" }]
+          }
+        }
+      ]
+    }
+  ],
+  "LambdaFunctions": [
+    {
+      "FunctionName": "image-resizer",
+      "FunctionArn": "arn:aws:lambda:eu-west-1:111122223333:function:image-resizer",
+      "Role": "arn:aws:iam::111122223333:role/lambda-basic-role"
+    }
+  ]
+}

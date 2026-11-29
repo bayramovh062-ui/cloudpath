@@ -11,10 +11,13 @@ class Finding:
     title: str
     severity: str  # "critical" | "high" | "medium"
     attacker: str  # name of the non-admin principal that can escalate
-    path: list[str]  # node names from the attacker to the admin role
+    path: list[str]  # node names from the attacker to the admin outcome
     story: str  # plain-language explanation (Azerbaijani)
     recommendation: str  # what to change (Azerbaijani)
     evidence: dict = field(default_factory=dict)
+    # Machine-readable guardrail: {"kind": "user"|"role", "name": str,
+    # "deny_actions": [str], "resources": [str]}. Used by fixes.py.
+    fix: dict = field(default_factory=dict)
 
 
 def grant_sources(principal: Principal, action: str, resource: str | None = None) -> list[str]:
@@ -26,3 +29,10 @@ def grant_sources(principal: Principal, action: str, resource: str | None = None
             if s.effect == "Allow" and s.covers_action(action) and s.covers_resource(resource)
         }
     )
+
+
+def pretty_source(source: str) -> str:
+    """'managed:AdministratorAccess' -> 'AdministratorAccess (managed siyasət)'."""
+    kind, _, name = source.partition(":")
+    label = {"managed": "managed siyasət", "inline": "inline siyasət"}.get(kind, kind)
+    return f"{name} ({label})"
