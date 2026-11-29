@@ -94,3 +94,38 @@ def analyze_endpoint(raw: dict = Body(...)):
 @app.post("/verify")
 def verify_endpoint(raw: dict = Body(...)):
     return _run(verify_raw, raw)
+
+
+# Ground truth for the synthetic scenarios (same numbers the test suite asserts).
+EXPECTED_FINDINGS = {
+    "scenario_a_lambda_privesc": 1,
+    "scenario_b_iam_permissions": 3,
+    "scenario_c_clean": 0,
+}
+
+
+@app.get("/results")
+def results():
+    """Measured results over the synthetic scenarios, computed live (nothing is hard-coded).
+
+    `qr_guard` is null until the QR-Guard module and its test set exist.
+    """
+    rows = []
+    for sample_id, sample in _samples().items():
+        raw = json.loads(sample["path"].read_text(encoding="utf-8"))
+        result = verify_raw(raw)
+        found = result["before"]["summary"]["findings"]
+        expected = EXPECTED_FINDINGS.get(sample_id)
+        rows.append(
+            {
+                "id": sample_id,
+                "scenario": sample["scenario"] or sample_id,
+                "paths": found,
+                "score_before": result["score_before"],
+                "score_after": result["score_after"],
+                "closed": result["after"]["summary"]["findings"] == 0,
+                "false_positives": None if expected is None else max(0, found - expected),
+                "missed": None if expected is None else max(0, expected - found),
+            }
+        )
+    return {"scenarios": rows, "qr_guard": None}
