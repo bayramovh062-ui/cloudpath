@@ -56,10 +56,10 @@ cloudpath/
       analyze.py                  analyze(account) -> findings; CLI: python -m cloudpath.analyze <json> [--verify]
       fixes.py                    fix_policy, apply_fixes, verify (apply guardrails, re-analyse)
       scoring.py                  risk_score (critical 10, high 5, medium 2)
-    qrguard/                      EMPTY, to be built
+    qrguard/                      analyze.py (scoring), brands.py, net.py (live mode, SSRF guard), decode.py (QR image), service.py
   fixtures/                       synthetic IAM exports: scenario A (Lambda path), B (several paths + scoped users that must NOT fire), C (clean)
   tests/                          pytest, 20 tests
-  frontend/                       EMPTY, to be built (React + Cytoscape.js)
+  frontend/                       React + Vite + Tailwind (built; see src/pages). Needs browser verification
   docs/                           EMPTY (slides, demo script, results table)
 ```
 
@@ -80,12 +80,12 @@ Key semantics (keep consistent):
 
 ## 8. Status and next tasks
 
-Done: parser, graph, 9 rules, fixes and verification, risk score, scenarios A/B/C, 20 passing tests.
+Done: parser, graph, 9 rules, fixes and verification, risk score, scenarios A/B/C, FastAPI, frontend, QR-Guard (analysis + QR image decode), tests. See README status for the exact list.
 
 Next, in order:
-1. `backend/api.py` (FastAPI): `POST /analyze` (upload IAM JSON) and `POST /verify`, returning findings, graph nodes/edges, scores; CORS for the frontend; sample scenarios endpoint.
-2. Frontend (React + Cytoscape.js): upload, graph with highlighted paths, finding cards (story, policy, fix), **Fix** button, before/after score, attack-replay animation. This is the demo's centre, build it first.
-3. QR-Guard (minimal): QR decode (opencv/pyzbar), URL checks without opening the page, brand-impersonation (Levenshtein + brand list incl. AWS/Microsoft/Google/Okta and local banks/services), Azerbaijani explanation, test set of about 20 benign + 20 suspicious links (text only).
+1. DONE: `backend/api.py` (FastAPI) with /analyze, /verify, /samples, /results, /qr/check, /qr/decode.
+2. DONE, verify in a browser: Frontend (React + Cytoscape.js): upload, graph with highlighted paths, finding cards (story, policy, fix), **Fix** button, before/after score, attack-replay animation. This is the demo's centre, build it first.
+3. DONE except real-camera testing: QR-Guard (minimal): QR decode (opencv/pyzbar), URL checks without opening the page, brand-impersonation (Levenshtein + brand list incl. AWS/Microsoft/Google/Okta and local banks/services), Azerbaijani explanation, test set of about 20 benign + 20 suspicious links (text only).
 4. More rules if time allows: IMDSv1 exposure, public S3, secrets in Lambda environment, CloudTrail tampering.
 5. Real IAM export test (with the owner's consent), results table, DOCX project document (official template from the contest site), demo video, slides.
 

@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { call } from "../api.js";
+import { call, callBinary } from "../api.js";
 import { Btn, ErrorBox, Icon } from "../components/ui.jsx";
 
 /**
- * Backend contract (to be built in backend/qrguard, not implemented yet):
+ * Backend contract (implemented in backend/qrguard, served by backend/api.py):
  *   POST /qr/check  {"url": "..."}  ->
  *   { verdict: "danger"|"suspicious"|"safe", score: 0-100, url_defanged: str,
  *     checks: [{label: str, status: "bad"|"warn"|"ok"}],
  *     explanation: str, chain: [{url: str, status: "ok"|"warn"|"bad"}] }
- * Until the endpoint exists the page shows a notice instead of inventing a result.
+ * POST /qr/decode (raw image bytes as body) reads the QR code and returns the same shape.
  */
 const VERDICT = {
   danger: { title: "Açma! Təhlükəli link", icon: "gpp_bad", box: "bg-danger-surface border-danger", text: "text-on-danger-surface", tone: "text-danger-text", bar: "bg-danger" },
@@ -33,8 +33,18 @@ export default function QrGuard() {
       setResult(await call("/qr/check", { url: url.trim() }));
     } catch (e) {
       setError(e.status === 404 || e.status === 405
-        ? "QR-Guard backend modulu hələ qurulmayıb (POST /qr/check yoxdur)."
+        ? "Backend köhnədir: POST /qr/check tapılmadı. uvicorn-u yenidən başladın."
         : e.message);
+    }
+    setBusy(false);
+  }
+
+  async function checkImage(file) {
+    setError(""); setResult(null); setBusy(true);
+    try {
+      setResult(await callBinary("/qr/decode", file));
+    } catch (e) {
+      setError(e.message);
     }
     setBusy(false);
   }
@@ -60,8 +70,11 @@ export default function QrGuard() {
         {tab === "qr" ? (
           <div className="bg-surface border-2 border-dashed border-border rounded p-gutter-xl flex flex-col items-center text-center gap-gutter-sm">
             <Icon name="qr_code_scanner" size={28} className="text-text-secondary" />
-            <p className="font-title text-title-md text-on-surface">QR kod şəklini oxuma hələ hazır deyil</p>
-            <p className="font-body text-body-md text-text-secondary">Hələlik linki «Link yapışdır» bölməsindən yoxlayın.</p>
+            <p className="font-title text-title-md text-on-surface">{busy ? "Oxunur..." : "QR kod şəklini seçin"}</p>
+            <p className="font-body text-body-md text-text-secondary">PNG, JPG və ya WEBP, maksimum 5 MB. Şəkil yalnız oxunur, link açılmır.</p>
+            <input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} aria-label="QR kod şəkli"
+              onChange={(e) => e.target.files[0] && checkImage(e.target.files[0])}
+              className="font-body text-body-md text-text-secondary" />
           </div>
         ) : (
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">

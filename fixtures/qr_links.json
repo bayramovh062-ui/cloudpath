@@ -1,0 +1,49 @@
+{
+  "_meta": {
+    "note": "Test seti müəllif tərəfindən yazılıb və analiz qaydaları ilə eyni şəxs tərəfindən hazırlanıb, ona görə nəticə real dünyadan optimist ola bilər. Şübhəli linklər uydurmadır, heç vaxt açılmır. domain_age_days yalnız domen yaşı məlum olan hallar üçündür."
+  },
+  "benign": [
+    {"url": "https://aws.amazon.com/console/"},
+    {"url": "https://signin.aws.amazon.com/"},
+    {"url": "https://login.microsoftonline.com/"},
+    {"url": "https://accounts.google.com/"},
+    {"url": "https://github.com/login"},
+    {"url": "https://www.kapitalbank.az/"},
+    {"url": "https://birbank.az/"},
+    {"url": "https://www.azercell.com/"},
+    {"url": "https://www.asan.gov.az/"},
+    {"url": "https://e-taxes.gov.az/"},
+    {"url": "https://www.wikipedia.org/"},
+    {"url": "https://www.bbc.com/news"},
+    {"url": "https://docs.python.org/3/"},
+    {"url": "https://stackoverflow.com/questions/1"},
+    {"url": "https://www.beu.edu.az/"},
+    {"url": "https://www.youtube.com/watch?v=abc"},
+    {"url": "https://www.linkedin.com/in/someone"},
+    {"url": "https://www.paypal.com/signin"},
+    {"url": "https://id.okta.com/"},
+    {"url": "https://www.microsoft.com/en-us/"}
+  ],
+  "suspicious": [
+    {"url": "https://aws-signin-verify.xyz/auth/login?ref=qr"},
+    {"url": "https://login-microsoftonline.com.secure-check.top/"},
+    {"url": "http://45.9.148.21/login"},
+    {"url": "https://paypa1-secure.com/signin"},
+    {"url": "https://xn--pple-43d.com/id"},
+    {"url": "https://google.com@evil-redirect.top/"},
+    {"url": "https://bit.ly/3xYzAbC"},
+    {"url": "https://kapitalbank-az-online.com/login"},
+    {"url": "https://birbank.az.verify-card.xyz/pay"},
+    {"url": "https://okta-sso-login.top/"},
+    {"url": "https://github-security-alert.click/verify"},
+    {"url": "https://account-update.microsoft-support.xyz/"},
+    {"url": "https://aws-console-billing.tk/pay"},
+    {"url": "https://appleid-verify.support/"},
+    {"url": "http://asan-login.gov-az.com/"},
+    {"url": "https://secure.azercell-bonus.top/claim"},
+    {"url": "https://drive-google-docs.shared-files.xyz/view"},
+    {"url": "https://1-800-free-gift.top/", "domain_age_days": 3},
+    {"url": "https://qr-go.click/r/98a4f", "domain_age_days": 2},
+    {"url": "https://pashabank-secure.com.account-login.net/"}
+  ]
+}

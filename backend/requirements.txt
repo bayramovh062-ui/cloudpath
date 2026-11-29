@@ -3,3 +3,5 @@ uvicorn[standard]
 networkx
 pytest
 httpx
+opencv-python-headless
+numpy

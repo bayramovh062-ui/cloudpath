@@ -9,11 +9,14 @@ returns findings; it never contacts AWS and stores nothing.
 import json
 from pathlib import Path
 
-from fastapi import Body, FastAPI, HTTPException
+from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
 from cloudpath.viewmodel import analyze_raw, verify_raw
+from qrguard.decode import DecodeError, decode_qr
+from qrguard.service import check_url, evaluate
 
 MAX_BYTES = 5_000_000
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
@@ -108,7 +111,8 @@ EXPECTED_FINDINGS = {
 def results():
     """Measured results over the synthetic scenarios, computed live (nothing is hard-coded).
 
-    `qr_guard` is null until the QR-Guard module and its test set exist.
+    `qr_guard` is the measured result of the offline QR-Guard analyser on
+    fixtures/qr_links.json (null if that file is missing).
     """
     rows = []
     for sample_id, sample in _samples().items():
@@ -128,4 +132,40 @@ def results():
                 "missed": None if expected is None else max(0, expected - found),
             }
         )
-    return {"scenarios": rows, "qr_guard": None}
+    qr_set = FIXTURES / "qr_links.json"
+    return {"scenarios": rows, "qr_guard": evaluate(qr_set) if qr_set.exists() else None}
+
+
+@app.post("/qr/decode")
+async def qr_decode(request: Request, live: bool = False):
+    """Body = raw image bytes (PNG/JPG/WEBP) of a QR code. Reads the link and checks it.
+
+    The page behind the link is never opened (offline unless live=true).
+    """
+    body = await request.body()
+    if len(body) > MAX_BYTES:
+        raise HTTPException(status_code=413, detail="Şəkil çox böyükdür (maksimum 5 MB).")
+    try:
+        text = decode_qr(body)
+    except DecodeError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    try:
+        return check_url(text, live=live)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422, detail="QR kodun içindəkilər http/https linki deyil, ona görə yoxlanmadı."
+        ) from exc
+
+
+class QrRequest(BaseModel):
+    url: str = Field(min_length=1, max_length=2048)
+    live: bool = False  # True: follow redirects and look up domain age (network access)
+
+
+@app.post("/qr/check")
+def qr_check(req: QrRequest):
+    """Check a link without opening the page. Offline unless live=true."""
+    try:
+        return check_url(req.url, live=req.live)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
