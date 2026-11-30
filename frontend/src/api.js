@@ -1,4 +1,4 @@
-export const API = "http://localhost:8000";
+export const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 // Send a file as the raw request body (used for QR images).
 export async function callBinary(path, file) {

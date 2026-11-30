@@ -16,7 +16,7 @@ const VERDICT = {
   safe: { title: "Təhlükə aşkarlanmadı", icon: "verified_user", box: "bg-success-surface border-success", text: "text-on-success-surface", tone: "text-success-text", bar: "bg-success" },
 };
 const CHECK = {
-  bad: ["warning", "text-danger-text"], warn: ["alt_route", "text-warning-text"], ok: ["check_circle", "text-success-text"],
+  bad: ["warning", "text-danger-text"], warn: ["alt_route", "text-warning-text"], ok: ["check_circle", "text-success-text"], skip: ["help", "text-text-secondary"],
 };
 const CHAIN_BOX = { ok: "border-border", warn: "border-warning", bad: "border-danger bg-danger-surface" };
 

@@ -7,6 +7,7 @@ The API is read-only and stateless: it analyses the IAM export you send and
 returns findings; it never contacts AWS and stores nothing.
 """
 import json
+import os
 from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException, Request
@@ -19,6 +20,8 @@ from qrguard.decode import DecodeError, decode_qr
 from qrguard.service import check_url, evaluate
 
 MAX_BYTES = 5_000_000
+# Live mode makes the server fetch user-supplied URLs. Set ALLOW_LIVE=0 on public deployments.
+ALLOW_LIVE = os.getenv("ALLOW_LIVE", "1") != "0"
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 
 app = FastAPI(title="CloudPath API", version="0.1.0")
@@ -29,6 +32,7 @@ app.add_middleware(
         "http://127.0.0.1:5173",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
+        *[o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()],
     ],
     allow_methods=["*"],
     allow_headers=["*"],
@@ -150,7 +154,7 @@ async def qr_decode(request: Request, live: bool = False):
     except DecodeError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     try:
-        return check_url(text, live=live)
+        return check_url(text, live=live and ALLOW_LIVE)
     except ValueError as exc:
         raise HTTPException(
             status_code=422, detail="QR kodun içindəkilər http/https linki deyil, ona görə yoxlanmadı."
@@ -166,6 +170,6 @@ class QrRequest(BaseModel):
 def qr_check(req: QrRequest):
     """Check a link without opening the page. Offline unless live=true."""
     try:
-        return check_url(req.url, live=req.live)
+        return check_url(req.url, live=req.live and ALLOW_LIVE)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
