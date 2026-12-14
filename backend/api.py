@@ -26,9 +26,14 @@ MAX_BYTES = 5_000_000
 ALLOW_LIVE = os.getenv("ALLOW_LIVE", "0").strip().lower() == "1"
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 
+# Vercel preview deployments get a new URL on every deploy, so match the
+# project's own preview pattern instead of listing each one by hand.
+VERCEL_PREVIEW_REGEX = r"https://cloudpath-[a-z0-9]+-bayramovh062-8754s-projects\.vercel\.app"
+
 app = FastAPI(title="CloudPath API", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
+    allow_origin_regex=VERCEL_PREVIEW_REGEX,
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
