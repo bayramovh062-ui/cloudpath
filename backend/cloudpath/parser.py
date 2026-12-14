@@ -24,12 +24,41 @@ def _match(patterns, value):
     return any(fnmatchcase(value, p.lower()) for p in patterns)
 
 
+ASSUME_ROLE = "sts:AssumeRole"
+
+# ARN tails that mean "every resource of this type" (e.g. arn:aws:iam::123456789012:user/*).
+_BROAD_TAILS = {"*", "user/*", "role/*", "group/*", "policy/*", "function:*"}
+
+# IAM actions that on their own let a principal make itself administrator.
+_IAM_ESCALATION_KEYS = (
+    "iam:PutUserPolicy",
+    "iam:AttachUserPolicy",
+    "iam:CreatePolicyVersion",
+)
+
+
+def _is_broad_resource(pattern: str) -> bool:
+    """True for "*" and for ARN patterns that cover every resource of one type.
+
+    Used when a rule asks "is this allowed on any resource?": a grant on
+    arn:aws:iam::*:user/* is as dangerous as "*" for user-targeted actions.
+    """
+    if pattern == "*":
+        return True
+    parts = pattern.split(":", 5)
+    if len(parts) != 6 or parts[0] != "arn":
+        return False
+    account, tail = parts[4], parts[5]
+    return (account == "*" or account.isdigit()) and tail in _BROAD_TAILS
+
+
 @dataclass
 class Statement:
     effect: str
     actions: list[str]
     resources: list[str]
     not_actions: list[str] = field(default_factory=list)
+    not_resources: list[str] = field(default_factory=list)
     has_condition: bool = False
     source: str = ""
 
@@ -41,6 +70,15 @@ class Statement:
     def covers_resource(self, resource: str | None) -> bool:
         if resource is None:
             return True
+        if self.not_resources:
+            # NotResource = every resource except the listed ones. For the question
+            # "is this allowed on ANY resource?" an Allow counts (worst case for the
+            # defender) but a Deny does not, because it leaves the listed ones open.
+            if resource == "*":
+                return self.effect == "Allow"
+            return not _match(self.not_resources, resource)
+        if resource == "*":  # "any resource": also accept type-wide ARN patterns
+            return any(_is_broad_resource(p) for p in self.resources)
         return _match(self.resources, resource)
 
     @property
@@ -51,6 +89,27 @@ class Statement:
             and "*" in self.actions
             and "*" in self.resources
         )
+
+    @property
+    def is_effective_admin(self) -> bool:
+        """Full admin, or full IAM control (iam:*), or NotAction that leaves IAM open.
+
+        Anyone with full IAM control can make themselves administrator, so as a
+        *target* (e.g. a Lambda execution role) this is as bad as AdministratorAccess.
+        A plain single permission such as iam:PutUserPolicy does not count here.
+
+        It must reach every IAM object of a type: "*", a type-wide ARN such as
+        arn:aws:iam::*:user/*, or NotResource (everything except some resources).
+        """
+        if self.effect != "Allow" or self.has_condition:
+            return False
+        if not (self.not_resources or any(_is_broad_resource(r) for r in self.resources)):
+            return False
+        if self.not_actions:
+            # NotAction is dangerous when it leaves at least one classic IAM
+            # escalation action open (NotAction: ["iam:*"] leaves none).
+            return any(not _match(self.not_actions, a) for a in _IAM_ESCALATION_KEYS)
+        return any(a.lower() in ("*", "iam:*") for a in self.actions)
 
 
 @dataclass
@@ -77,9 +136,32 @@ class Principal:
                 allowed = True
         return allowed
 
+    def denied(self, action: str, resource: str | None = None) -> bool:
+        """Is there an unconditional explicit Deny for `action` (on `resource`)?
+
+        Needed where an Allow is not required (a role that trusts the caller by ARN),
+        but an explicit Deny in the caller's own policies still blocks the action.
+        """
+        return any(
+            st.effect == "Deny"
+            and not st.has_condition
+            and st.covers_action(action)
+            and st.covers_resource(resource)
+            for st in self.statements
+        )
+
+    @property
+    def account_id(self) -> str:
+        parts = self.arn.split(":")
+        return parts[4] if len(parts) > 4 else ""
+
     @property
     def is_admin(self) -> bool:
         return any(s.is_admin for s in self.statements)
+
+    @property
+    def is_effective_admin(self) -> bool:
+        return any(s.is_effective_admin for s in self.statements)
 
 
 @dataclass
@@ -102,6 +184,46 @@ class Account:
                 return p
         return None
 
+    def trust_mode(self, caller: Principal, role: Principal) -> str | None:
+        """How does `role`'s trust policy name `caller`? None = it does not.
+
+        "direct": the trust policy lists the caller's exact ARN. In the same account
+                  that alone is enough to assume the role (no Allow needed).
+        "account": it trusts the caller's whole account (root). The caller also needs
+                  an Allow for sts:AssumeRole in its own policies.
+        "wildcard": Principal "*". Same as "account": an Allow is needed.
+        A Condition on the trust statement is ignored (worst case for the defender).
+        Cross-account callers are not modelled: only the caller's own account counts.
+        """
+        if caller.account_id != role.account_id:
+            return None
+        acct = caller.account_id
+        mode = None
+        for t in role.trusted:
+            if t == caller.arn:
+                return "direct"
+            if t == "*":
+                mode = mode or "wildcard"
+            elif t == acct or t == f"arn:aws:iam::{acct}:root":
+                mode = mode or "account"
+        return mode
+
+    def can_assume(self, caller: Principal, role: Principal) -> str | None:
+        """Return the trust mode if `caller` can assume `role`, else None.
+
+        Both sides must agree: the role's trust policy must name the caller and the
+        caller's own policies must not deny sts:AssumeRole on the role. For "account"
+        and "wildcard" trust the caller also needs an explicit Allow.
+        """
+        if caller.arn == role.arn:
+            return None
+        mode = self.trust_mode(caller, role)
+        if mode is None:
+            return None
+        if mode == "direct":
+            return None if caller.denied(ASSUME_ROLE, role.arn) else mode
+        return mode if caller.can(ASSUME_ROLE, role.arn) else None
+
 
 def parse_document(doc, source: str) -> list[Statement]:
     statements = []
@@ -112,6 +234,7 @@ def parse_document(doc, source: str) -> list[Statement]:
                 actions=_as_list(st.get("Action")),
                 resources=_as_list(st.get("Resource")),
                 not_actions=_as_list(st.get("NotAction")),
+                not_resources=_as_list(st.get("NotResource")),
                 has_condition=bool(st.get("Condition")),
                 source=source,
             )

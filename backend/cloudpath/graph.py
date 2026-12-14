@@ -1,8 +1,13 @@
 """Build a directed graph of who can reach what in an Account.
 
 Nodes are IAM users, IAM roles and Lambda functions. Edges:
-  - principal --can_update_code--> lambda function   (lambda:UpdateFunctionCode)
+  - principal --can_update_code--> lambda function   (lambda:UpdateFunctionCode or
+                                                       lambda:UpdateFunctionConfiguration)
   - lambda function --runs_as--> IAM role            (the function's execution role)
+  - principal --can_assume--> IAM role               (sts:AssumeRole: the role's trust policy
+                                                       names the caller AND the caller's own
+                                                       policies do not block it, see
+                                                       Account.can_assume)
 """
 from __future__ import annotations
 
@@ -11,6 +16,7 @@ import networkx as nx
 from .parser import Account
 
 UPDATE_CODE = "lambda:UpdateFunctionCode"
+UPDATE_CONFIG = "lambda:UpdateFunctionConfiguration"  # can attach a malicious layer / change env
 INVOKE = "lambda:InvokeFunction"
 
 
@@ -32,7 +38,14 @@ def build_graph(account: Account) -> nx.DiGraph:
                 graph.add_node(fn.role_arn, kind="role", name=_short(fn.role_arn), admin=False)
             graph.add_edge(fn.arn, fn.role_arn, type="runs_as")
         for p in principals:
-            if p.can(UPDATE_CODE, fn.arn):
-                graph.add_edge(p.arn, fn.arn, type="can_update_code")
+            actions = [a for a in (UPDATE_CODE, UPDATE_CONFIG) if p.can(a, fn.arn)]
+            if actions:
+                graph.add_edge(p.arn, fn.arn, type="can_update_code", actions=actions)
+
+    for role in account.roles.values():
+        for p in principals:
+            mode = account.can_assume(p, role)
+            if mode:
+                graph.add_edge(p.arn, role.arn, type="can_assume", trust=mode)
 
     return graph

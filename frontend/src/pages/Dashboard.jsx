@@ -45,6 +45,9 @@ export default function Dashboard() {
               <Icon name="verified_user" />Düzəlt və yenidən yoxla
             </Btn>
           )}
+          {s.risk_score_note && (
+            <p className="basis-full font-label text-label-sm text-text-secondary">{s.risk_score_note}</p>
+          )}
         </div>
 
         <ErrorBox>{error}</ErrorBox>

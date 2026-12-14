@@ -8,7 +8,7 @@ no admin role trusts Lambda, there is no usable path and nothing is reported.
 from __future__ import annotations
 
 from ..parser import Account
-from .base import Finding, grant_sources, pretty_source
+from .base import GUARDRAIL_CAVEAT, Finding, grant_sources, pretty_source
 
 RULE_ID = "PASSROLE-LAMBDA"
 LAMBDA_SERVICE = "lambda.amazonaws.com"
@@ -26,7 +26,7 @@ def run(account: Account, graph) -> list[Finding]:
         admin_roles = [
             r
             for r in account.roles.values()
-            if r.is_admin and LAMBDA_SERVICE in r.trusted and p.can("iam:PassRole", r.arn)
+            if r.is_effective_admin and LAMBDA_SERVICE in r.trusted and p.can("iam:PassRole", r.arn)
         ]
         if not admin_roles:
             continue
@@ -51,6 +51,7 @@ def run(account: Account, graph) -> list[Finding]:
             f"«{p.name}» üçün iam:PassRole icazəsini yalnız lazım olan, admin olmayan rollara "
             f"məhdudlaşdırın ({role_names} rollarını ötürməyə icazə verməyin). Sürətli qoruyucu: "
             f"həmin rollar üçün iam:PassRole-a açıq Deny əlavə edin."
+            f"{GUARDRAIL_CAVEAT}"
         )
         findings.append(
             Finding(

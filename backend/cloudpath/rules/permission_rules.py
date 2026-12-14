@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..parser import Account, Principal
-from .base import Finding, grant_sources, pretty_source
+from .base import GUARDRAIL_CAVEAT, Finding, grant_sources, pretty_source
 
 
 @dataclass(frozen=True)
@@ -100,9 +100,9 @@ SPECS: list[Spec] = [
 
 def _needs_ok(spec: Spec, principal: Principal, account: Account) -> bool:
     if spec.needs == "admin_user":
-        return any(u.is_admin and u.name != principal.name for u in account.users.values())
+        return any(u.is_effective_admin and u.name != principal.name for u in account.users.values())
     if spec.needs == "admin_role":
-        return any(r.is_admin for r in account.roles.values())
+        return any(r.is_effective_admin for r in account.roles.values())
     if spec.needs == "any_role":
         return bool(account.roles)
     return True
@@ -133,6 +133,7 @@ def run(account: Account, graph) -> list[Finding]:
                 f"zəruri resursa (Resource) və şərtə (Condition) məhdudlaşdırın. Sürətli "
                 f"qoruyucu: bu hesaba həmin əməliyyat üçün açıq Deny siyasəti əlavə edin "
                 f"(CloudPath düzəliş siyasətini özü yaradır)."
+                f"{GUARDRAIL_CAVEAT}"
             )
             findings.append(
                 Finding(

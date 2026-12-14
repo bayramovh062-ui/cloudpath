@@ -4,6 +4,12 @@ from dataclasses import dataclass, field
 
 from ..parser import Principal
 
+# Appended to every recommendation that mentions the explicit-Deny guardrail.
+GUARDRAIL_CAVEAT = (
+    " Diqqət: açıq Deny həmin hesabın qanuni işini (məsələn, CI/deploy prosesini) də "
+    "dayandıra bilər; tətbiq etməzdən əvvəl hesabın real istifadəsini yoxlayın."
+)
+
 
 @dataclass
 class Finding:

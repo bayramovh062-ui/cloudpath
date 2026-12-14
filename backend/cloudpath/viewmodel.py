@@ -12,8 +12,9 @@ from .analyze import analyze
 from .fixes import POLICY_NAME, fix_policy, verify
 from .graph import build_graph
 from .parser import Account, build_account
+from .rules import RULE_COUNT
 from .rules.base import Finding
-from .scoring import risk_score
+from .scoring import risk_score, risk_score_note
 
 OUTCOME_ID = "outcome:admin"
 
@@ -38,11 +39,15 @@ def finding_view(account: Account, finding: Finding, index: int) -> tuple[dict, 
     extra_nodes: list[dict] = []
     steps: list[dict] = []
 
-    if finding.rule_id == "LAMBDA-CODE-UPDATE":
+    if finding.rule_id in ("LAMBDA-CODE-UPDATE", "LAMBDA-CONFIG-UPDATE"):
         fn_arn, role_arn = ev["function_arn"], ev["role_arn"]
+        change = (
+            "funksiyanın konfiqurasiyasını (layer, handler, mühit dəyişəni) dəyişir"
+            if finding.rule_id == "LAMBDA-CONFIG-UPDATE"
+            else "funksiyanın kodunu və ya konfiqurasiyasını dəyişir"
+        )
         steps = [
-            _step(attacker_arn, fn_arn, "can_update_code",
-                  f"«{finding.attacker}» funksiyanın kodunu dəyişir"),
+            _step(attacker_arn, fn_arn, "can_update_code", f"«{finding.attacker}» {change}"),
             _step(fn_arn, role_arn, "runs_as", "Funksiya admin rolu ilə işləyir"),
             _step(role_arn, OUTCOME_ID, "is_admin",
                   "Dəyişdirilmiş kod admin hüquqları ilə icra olunur: hesab ələ keçirilir"),
@@ -137,6 +142,8 @@ def analyze_raw(raw: dict) -> dict:
             "findings": len(findings),
             "by_severity": by_severity,
             "risk_score": risk_score(findings),
+            "rules_checked": RULE_COUNT,
+            "risk_score_note": risk_score_note(RULE_COUNT),
         },
         "findings": views,
         "graph": _graph_view(graph, views, extra_nodes),
