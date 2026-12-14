@@ -4,7 +4,7 @@ Requires: python-docx, python-pptx, pillow  (pip install python-docx python-pptx
 
 Run from the repo root:  python docs/build_documents.py
 All content describes the actual implementation; numbers come from the real
-rule/test counts (11 rules, 79 tests) and the /results fixtures.
+rule/test counts (11 rules, 109 tests) and the /results fixtures.
 """
 from pathlib import Path
 
@@ -276,7 +276,7 @@ def build_docx(arch_png):
               ["Backend", "Python 3.12, FastAPI, uvicorn, networkx, pydantic"],
               ["Frontend", "React 18, Vite 5, Tailwind CSS, Cytoscape.js, react-router-dom"],
               ["QR-Guard", "Python (urllib, Levenshtein-distance brend müqayisəsi), OpenCV/pyzbar (şəkil decode)"],
-              ["Test", "pytest (79 test), FastAPI TestClient"],
+              ["Test", "pytest (109 test), FastAPI TestClient"],
               ["Sənədlər", "python-docx, python-pptx, Pillow (docs/build_documents.py)"],
           ])
 
@@ -340,7 +340,7 @@ def build_docx(arch_png):
 
     # 14. Testlər və nəticələr
     h1(doc, "14. Testlər və nəticələr")
-    p(doc, "pytest: 79/79 keçir. /results endpoint-i sintetik ssenarilər üzrə "
+    p(doc, "pytest: 109/109 keçir. /results endpoint-i sintetik ssenarilər üzrə "
          "canlı ölçmə verir:")
     table(doc,
           ["Ssenari", "Tapılan yol", "Risk əvvəl", "Risk sonra", "Yol bağlandı?"],
@@ -370,7 +370,7 @@ def build_docx(arch_png):
         "IAM Condition qiymətləndirməsi dəqiq deyil (Condition-lu Allow sayılır, Condition-lu Deny nəzərə alınmır).",
         "Cross-account icazə modelləri modellaşdırılmır.",
         "Alət tam AWS IAM simulatoru deyil və bütün mümkün yüksəlmə yollarını tutduğunu iddia etmir.",
-        "Test datası sintetikdir; real AWS ixracı ilə yoxlama hələ aparılmayıb.",
+        "Test datası sintetikdir; real AWS ixracı ilə yoxlama hələ aparılmayıb. CloudSplaining 0.9.1 ilə müqayisə docs/comparison/ sübutları ilə aparılıb (bax docs/RESULTS.md); PMapper canlı AWS hesabı tələb etdiyi üçün icra olunmayıb.",
     ]:
         bullet(doc, item)
 
@@ -592,7 +592,7 @@ def build_pptx(arch_png):
     tb = s.shapes.add_textbox(Inches(0.6), Inches(4.6), Inches(12.2), Inches(2.2))
     tf = tb.text_frame; tf.word_wrap = True
     for i, txt in enumerate([
-        "• pytest: 79/79 keçir",
+        "• pytest: 109/109 keçir",
         "• /results endpoint-i hər sorğuda canlı verify() hesablayır",
         "• B ssenarisində düzgün scope-lu istifadəçilər yanlış müsbət vermir",
     ]):
@@ -605,7 +605,7 @@ def build_pptx(arch_png):
         "Permission boundary, SCP, resurs əsaslı siyasətlər dəqiq qiymətləndirilmir",
         "IAM Condition qeyri-dəqiq (Allow sayılır, Deny nəzərə alınmır)",
         "Cross-account modellər yoxdur",
-        "Test datası sintetikdir (QR dəsti qaydaları yazan şəxslə eyni şəxs tərəfindən); real ixracla yoxlama qalıb",
+        "Test datası sintetikdir (QR dəsti qaydaları yazan şəxslə eyni şəxs tərəfindən); real ixracla yoxlama qalıb; CloudSplaining müqayisəsi var, PMapper icra olunmayıb",
         "Bütün mümkün yüksəlmə yollarını tutduğunu iddia etmirik",
     ])
 

@@ -104,14 +104,21 @@ def verify_endpoint(raw: dict = Body(...)):
     return _run(verify_raw, raw)
 
 
-# Ground truth for the synthetic scenarios (same numbers the test suite asserts).
-EXPECTED_FINDINGS = {
-    "scenario_a_lambda_privesc": 1,
-    "scenario_b_iam_permissions": 3,
-    "scenario_c_clean": 0,
-    "scenario_d_assume_chain": 2,
-    "scenario_e_assume_no_permission": 1,
-}
+def _expected_count(meta: dict):
+    """Expected finding count from a fixture's `_meta.expected_findings`.
+
+    Accepts a list of finding descriptions (its length is the expected count)
+    or a plain integer. Missing or malformed metadata returns None so callers
+    can report 'unknown' instead of inventing an expectation.
+    """
+    value = meta.get("expected_findings")
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if value >= 0 else None
+    if isinstance(value, list):
+        return len(value)
+    return None
 
 
 @app.get("/results")
@@ -126,7 +133,7 @@ def results():
         raw = json.loads(sample["path"].read_text(encoding="utf-8"))
         result = verify_raw(raw)
         found = result["before"]["summary"]["findings"]
-        expected = EXPECTED_FINDINGS.get(sample_id)
+        expected = _expected_count(raw.get("_meta", {}))
         rows.append(
             {
                 "id": sample_id,

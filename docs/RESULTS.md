@@ -5,9 +5,11 @@ Mənbə: `GET /results` endpoint-i — bütün rəqəmlər hər sorğuda canlı
 `fixtures/scenario_*.json` (hamısı sintetikdir, `_meta.synthetic: true`).
 Əlavə kimi `fixtures/qr_links.json` üzərində QR-Guard offline analizi ölçülüb.
 
-Testlər: `pytest` — **79/79 keçir** (bu sənəd yazıldığı anda).
+Testlər: `pytest` — **109/109 keçir** (bu sənəd yazıldığı anda).
 Qayda sayı: **11** (`RULE_COUNT`: 2 Lambda qaydası + `PASSROLE-LAMBDA` +
 `ASSUME-ROLE-CHAIN` + 7 IAM icazə qaydası).
+Gözlənilən nəticələr fixture-lərin `_meta.expected_findings` sahəsində saxlanılır
+(Phase E: `api.py`-dəki mərkəzi cədvəl silinib).
 
 ## IAM ssenari cədvəli
 
@@ -59,9 +61,46 @@ analiz qaydaları ilə eyni şəxs tərəfindən hazırlanıb, ona görə nətic
 dünyadan optimist ola bilər. Şübhəli linklər uydurmadır, heç vaxt açılmır.
 `domain_age_days` yalnız domen yaşı məlum olan hallar üçündür.
 
+## CloudSplaining müqayisəsi (real icra)
+
+CloudSplaining **0.9.1** eyni IAM JSON-ları üzərində real işə salınıb
+(sanitize olunmuş kopyalar: `docs/comparison/cloudsplaining-input/`,
+nəticələr: `docs/comparison/cloudsplaining-output/`, ətraflı:
+`docs/comparison/README.md`). Girişlər sintetik fixture-lərdir — bu,
+müstəqil real-world validasiya deyil.
+
+CloudSplaining "privilege escalation" kateqoriyasında konkret tapıntı
+(`findings`) verdikləri:
+
+| Ssenari | CloudPath findings | CloudSplaining PE findings | Qeydlər |
+|---|---|---|---|
+| A — Lambda privesc | 1 | **0** | CloudSplaining `lambda:UpdateFunctionCode`-u konkret privesc kombinasiyası saymır; Lambda funksiya→icra rolu əlaqəsi `get-account-authorization-details` formatında ümumiyyətlə yoxdur, ona görə yol qurula bilmir. `lambda-developer-access` PE kateqoriyasında görünür, amma `findings` boşdur. |
+| B — IAM icazələri | 3 | **3** (eyni 3 principal) | `iam-self-service`→PutUserPolicy, `lambda-deployer`→PassExistingRoleToNewLambdaThenInvoke, `key-rotation-helper`→CreateAccessKey. CloudPath-in 3 tapıntısı ilə üst-üstə düşür. |
+| C — Təmiz | 0 | **0** | Uyğun. |
+| D — AssumeRole zənciri | 2 | **0** | `sts:AssumeRole` və Lambda→rol zənciri CloudSplaining-in kombinasiyalarında yoxdur; `AdministratorAccess` default exclusions-a daxildir. |
+| E — Trust var, icazə yox | 1 | **0** | Uyğun (CloudPath-in tək tapıntısı deploy-role-un öz şişirtmə hüququdur). |
+
+Əlavə qeydlər:
+
+- CloudSplaining başqa risk kateqoriyalarını da ölçür (məs.,
+  `ReadOnlyAccess` üzərində `s3:GetObject` → DataExfiltration,
+  `logs:*` → InfrastructureModification). Bu, hücum yolu deyil, aksiya
+  səviyyəli risk siyahısıdır — birbaşa müqayisə obyektləri fərqlidir.
+- CloudSplaining default exclusions `AdministratorAccess`-i əhatə edir;
+  biz bu davranışı dəyişmədik.
+- **PMapper: Not executed.** `graph create` canlı AWS API sorğuları tələb
+  edir; eyni JSON ixracını oxuyan offline rejimi yoxdur və icazəli test
+  AWS hesabı mövcud deyil.
+- **Real IAM ixracı: aparılmayıb.** Mühitdə AWS credentials/CLI yoxdur.
+  Lazım olan: sahibin icazəsi ilə təcrid olunmuş test hesabı, üzərində
+  IAMVulnerable və ya CloudGoat ssenarisinin qurulması, sonra
+  `aws iam get-account-authorization-details` ixracının (sızma riski
+  olmadan, repo-ya commit edilmədən) bu pipeline-a verilməsi.
+
 ## Məhdudiyyətlər (qısa)
 
 - Test datası sintetikdir; real AWS ixracı ilə yoxlama hələ aparılmayıb.
+- Müqayisə yalnız CloudSplaining ilədir; PMapper icra olunmayıb.
 - Permission boundary, SCP, resurs əsaslı siyasətlər, Condition və cross-account
   modellər dəqiq qiymətləndirilmir (ətraflı: README → Məhdudiyyətlər).
 - Yuxarıdakı rəqəmlər yalnız bu üç ssenari və 40 linklik QR test seti üçündür;

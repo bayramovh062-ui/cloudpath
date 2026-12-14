@@ -75,10 +75,11 @@ ALLOW_LIVE=1 uvicorn api:app --port 8000
 - [x] Repo strukturu, IAM parser, hücum qrafı
 - [x] 11 qayda: 2 Lambda qaydası, `PASSROLE-LAMBDA`, `ASSUME-ROLE-CHAIN`, 7 IAM icazə qaydası
 - [x] Düzəliş generatoru, düzəlişdən sonra yenidən yoxlama, risk balı
-- [x] Sintetik ssenarilər A–E (79 test keçir)
+- [x] Sintetik ssenarilər A–E (109 test keçir)
 - [x] FastAPI (`/analyze`, `/verify`, `/samples`, `/results`, `/qr/check`, `/qr/decode`), testlər `tests/test_api.py`
 - [x] Frontend (Stitch dizaynı əsasında): yükləmə, analiz paneli, hücum təkrarı, düzəliş nəticəsi, nəticələr cədvəli, QR-Guard səhifəsi — brauzerdə yoxlanıb
 - [x] QR-Guard: link analizi, QR şəkli oxuma (opencv), 40 linklik sintetik test seti (20/20 benign, 20/20 suspicious), testlər `tests/test_qrguard.py`
 - [x] QR-Guard təhlükəsizlik sərtləşdirməsi: DNS bir dəfə resolve olunur, sorğu yalnız təsdiqlənmiş IP-yə gedir (rebinding qoruması), Host/SNI orijinal hostu saxlayır, hər redirect yenidən yoxlanılır, `ALLOW_LIVE` susmaya görə sönülüdür
 - [x] Sənədlər: demo ssenarisi, nəticələr cədvəli, layihə sənədi (DOCX), prezentasiya (PPTX)
-- [ ] Real IAM ixracı ilə yoxlama, demo video (ssenari hazır: `docs/VIDEO_STORYBOARD.md`)
+- [x] CloudSplaining 0.9.1 ilə real müqayisə (eyni sintetik ssenarilər üzərində, sübutlar `docs/comparison/`, təhlil `docs/RESULTS.md`); gözlənilən nəticələr fixture `_meta.expected_findings`-dədir
+- [ ] Real IAM ixracı ilə yoxlama (sahibin icazəsi + təcrid olunmuş test hesabı lazımdır), PMapper (canlı AWS hesabı tələb edir — icra olunmayıb), demo video (ssenari hazır: `docs/VIDEO_STORYBOARD.md`)

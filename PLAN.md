@@ -19,7 +19,7 @@ Bazarda oxşar alətlər var (Prowler, PMapper, Cloudsplaining, cloud-audit və 
 - [x] Hücum qrafı (networkx)
 - [x] 11 qayda: LAMBDA-CODE-UPDATE, LAMBDA-CONFIG-UPDATE, PASSROLE-LAMBDA, ASSUME-ROLE-CHAIN, 7 data-driven IAM qaydası
 - [x] Düzəliş generatoru (açıq Deny siyasəti), düzəlişi tətbiq edib yenidən yoxlama (`fixes.verify`), risk balı + `risk_score_note`
-- [x] Sintetik ssenarilər A–E və 103 test
+- [x] Sintetik ssenarilər A–E və 109 test
 - [x] CLI: `python -m cloudpath.analyze <json> [--verify]`
 - [x] FastAPI: `/analyze`, `/verify`, `/samples`, `/results`, `/qr/check`, `/qr/decode`; CORS, `ALLOW_LIVE`
 - [x] Frontend (React + Cytoscape.js): JSON yüklə, qraf, tapıntı kartları, "Düzəlt", əvvəl/sonra, hücum təkrarı animasiyası — brauzerdə yoxlanıb
@@ -28,6 +28,7 @@ Bazarda oxşar alətlər var (Prowler, PMapper, Cloudsplaining, cloud-audit və 
 - [ ] Demo video (manual yazı, storyboard hazır), real IAM ixracı ilə yoxlama, rəsmi DOCX şablonu
 - [x] ASSUME-ROLE-CHAIN qaydası (Phase C): User → Deploy Role → Lambda → Admin Role zənciri, müsbət/neqativ fixture-lər, verify sübutu
 - [x] QR-Guard sərtləşdirməsi (Phase D): DNS pinning (rebinding qoruması), Host/SNI qorunması, redirect yenidən yoxlaması, ALLOW_LIVE susmaya görə sönülü
+- [x] Phase E: gözlənilən nəticələr fixture `_meta.expected_findings`-ə köçürüldü; CloudSplaining 0.9.1 real müqayisəsi (`docs/comparison/`); PMapper və real IAM ixracı icazə/hesab olmadığı üçün pending
 
 ## Qalan iş və cədvəl
 

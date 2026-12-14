@@ -1,0 +1,526 @@
+{
+    "groups": {},
+    "users": {
+        "AIDAEXAMPLE5F07E511F3A15C9C": {
+            "arn": "arn:aws:iam::111122223333:user/dev-nigar",
+            "create_date": null,
+            "id": "AIDAEXAMPLE5F07E511F3A15C9C",
+            "name": "dev-nigar",
+            "inline_policies": {
+                "4c97e740bf38090873158a7128b448d2738db3e1e7f34437cf3e7330da40aa6f": "iam-self-service"
+            },
+            "groups": {},
+            "path": "/",
+            "customer_managed_policies": {},
+            "aws_managed_policies": {},
+            "is_excluded": false
+        },
+        "AIDAEXAMPLE1F177BD62724532C": {
+            "arn": "arn:aws:iam::111122223333:user/dev-kamran",
+            "create_date": null,
+            "id": "AIDAEXAMPLE1F177BD62724532C",
+            "name": "dev-kamran",
+            "inline_policies": {
+                "3f8d4acafda52c18b136162960b6a1f19c46e02090df4b2125727d390f419210": "lambda-deployer"
+            },
+            "groups": {},
+            "path": "/",
+            "customer_managed_policies": {},
+            "aws_managed_policies": {},
+            "is_excluded": false
+        },
+        "AIDAEXAMPLED93E5866D0BA3FC3": {
+            "arn": "arn:aws:iam::111122223333:user/ops-farid",
+            "create_date": null,
+            "id": "AIDAEXAMPLED93E5866D0BA3FC3",
+            "name": "ops-farid",
+            "inline_policies": {
+                "8894f31de61e1524c25607503c140cb61620ab3a302ce60c189f25b89f4cb0c6": "key-rotation-helper"
+            },
+            "groups": {},
+            "path": "/",
+            "customer_managed_policies": {},
+            "aws_managed_policies": {},
+            "is_excluded": false
+        },
+        "AIDAEXAMPLE41B7529ED8168DD2": {
+            "arn": "arn:aws:iam::111122223333:user/scoped-sevinc",
+            "create_date": null,
+            "id": "AIDAEXAMPLE41B7529ED8168DD2",
+            "name": "scoped-sevinc",
+            "inline_policies": {
+                "90ba5e4265b3dc581ade23e193a45bc6d246c864d8c65e09948798132ca2bc13": "scoped-permissions"
+            },
+            "groups": {},
+            "path": "/",
+            "customer_managed_policies": {},
+            "aws_managed_policies": {},
+            "is_excluded": false
+        },
+        "AIDAEXAMPLE4E5E2963E3381889": {
+            "arn": "arn:aws:iam::111122223333:user/admin-root",
+            "create_date": null,
+            "id": "AIDAEXAMPLE4E5E2963E3381889",
+            "name": "admin-root",
+            "inline_policies": {},
+            "groups": {},
+            "path": "/",
+            "customer_managed_policies": {},
+            "aws_managed_policies": {},
+            "is_excluded": false
+        }
+    },
+    "roles": {
+        "AROAEXAMPLE7D5885E24E652DCA": {
+            "arn": "arn:aws:iam::111122223333:role/lambda-admin-exec",
+            "assume_role_policy": {
+                "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                        {
+                            "Effect": "Allow",
+                            "Principal": {
+                                "Service": "lambda.amazonaws.com"
+                            },
+                            "Action": "sts:AssumeRole"
+                        }
+                    ]
+                }
+            },
+            "create_date": null,
+            "role_last_used": null,
+            "id": "AROAEXAMPLE7D5885E24E652DCA",
+            "name": "lambda-admin-exec",
+            "inline_policies": {},
+            "instance_profiles": [],
+            "instances_count": 0,
+            "path": "/",
+            "customer_managed_policies": {},
+            "aws_managed_policies": {},
+            "is_excluded": false
+        },
+        "AROAEXAMPLE76572F830FC93606": {
+            "arn": "arn:aws:iam::111122223333:role/lambda-basic-exec",
+            "assume_role_policy": {
+                "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                        {
+                            "Effect": "Allow",
+                            "Principal": {
+                                "Service": "lambda.amazonaws.com"
+                            },
+                            "Action": "sts:AssumeRole"
+                        }
+                    ]
+                }
+            },
+            "create_date": null,
+            "role_last_used": null,
+            "id": "AROAEXAMPLE76572F830FC93606",
+            "name": "lambda-basic-exec",
+            "inline_policies": {
+                "365e2330eba1498f533e9d6fc7088447ee3c9c6969132435fe12e3516aeb07fc": "write-logs"
+            },
+            "instance_profiles": [],
+            "instances_count": 0,
+            "path": "/",
+            "customer_managed_policies": {},
+            "aws_managed_policies": {},
+            "is_excluded": false
+        }
+    },
+    "aws_managed_policies": {},
+    "customer_managed_policies": {},
+    "inline_policies": {
+        "365e2330eba1498f533e9d6fc7088447ee3c9c6969132435fe12e3516aeb07fc": {
+            "PolicyName": "write-logs",
+            "PolicyId": "365e2330eba1498f533e9d6fc7088447ee3c9c6969132435fe12e3516aeb07fc",
+            "PolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                    {
+                        "Effect": "Allow",
+                        "Action": [
+                            "logs:CreateLogStream",
+                            "logs:PutLogEvents"
+                        ],
+                        "Resource": "*"
+                    }
+                ]
+            },
+            "AttachedTo": {
+                "roles": [
+                    "lambda-basic-exec"
+                ],
+                "groups": [],
+                "users": []
+            },
+            "PrivilegeEscalation": {
+                "severity": "high",
+                "description": "<p>These policies allow a combination of IAM actions that allow a principal with these permissions to escalate their privileges - for example, by creating an access key for another IAM user, or modifying their own permissions. This research was pioneered by Spencer Gietzen at Rhino Security Labs.  Remediation guidance can be found <a href=\"https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/\">here</a>.</p>",
+                "findings": [],
+                "links": {}
+            },
+            "DataExfiltration": {
+                "severity": "medium",
+                "description": "<div style=\"text-align:left\"><p>Policies with Data Exfiltration potential allow certain read-only IAM actions without resource constraints, such as <code>s3:GetObject</code>, <code>ssm:GetParameter*</code>, or <code>secretsmanager:GetSecretValue</code>. <br> <ul> <li>Unrestricted <code>s3:GetObject</code> permissions has a long history of customer data leaks.</li> <li><code>ssm:GetParameter*</code> and <code>secretsmanager:GetSecretValue</code> are both used to access secrets.</li> <li><code>rds:CopyDBSnapshot</code> and <code>rds:CreateDBSnapshot</code> can be used to exfiltrate RDS database contents.</li> </ul></p></div>",
+                "findings": []
+            },
+            "ResourceExposure": {
+                "severity": "high",
+                "description": "<p>Resource Exposure actions allow modification of Permissions to <a href=\"https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html\">resource-based policies</a> or otherwise can expose AWS resources to the public via similar actions that can lead to resource exposure - for example, the ability to modify <a href=\"https://docs.aws.amazon.com/ram/latest/userguide/what-is.html\">AWS Resource Access Manager</a>.</p>",
+                "findings": []
+            },
+            "ServiceWildcard": {
+                "severity": "medium",
+                "description": "<p>\"Service Wildcard\" is the unofficial way of referring to IAM policy statements that grant access to ALL actions under a service - like s3:*. Prioritizing the remediation of policies with this characteristic can help to efficiently reduce the total count of issues in the Cloudsplaining report.</p>",
+                "findings": []
+            },
+            "CredentialsExposure": {
+                "severity": "high",
+                "description": "<p>Credentials Exposure actions return credentials as part of the API response , such as ecr:GetAuthorizationToken, iam:UpdateAccessKey, and others. The full list is maintained here: https://gist.github.com/kmcquade/33860a617e651104d243c324ddf7992a</p>",
+                "findings": []
+            },
+            "InfrastructureModification": {
+                "severity": "low",
+                "description": "",
+                "findings": [
+                    "logs:CreateLogStream",
+                    "logs:PutLogEvents"
+                ]
+            },
+            "is_excluded": false
+        },
+        "4c97e740bf38090873158a7128b448d2738db3e1e7f34437cf3e7330da40aa6f": {
+            "PolicyName": "iam-self-service",
+            "PolicyId": "4c97e740bf38090873158a7128b448d2738db3e1e7f34437cf3e7330da40aa6f",
+            "PolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                    {
+                        "Effect": "Allow",
+                        "Action": [
+                            "iam:PutUserPolicy",
+                            "iam:GetUser"
+                        ],
+                        "Resource": "*"
+                    }
+                ]
+            },
+            "AttachedTo": {
+                "roles": [],
+                "groups": [],
+                "users": [
+                    "dev-nigar"
+                ]
+            },
+            "PrivilegeEscalation": {
+                "severity": "high",
+                "description": "<p>These policies allow a combination of IAM actions that allow a principal with these permissions to escalate their privileges - for example, by creating an access key for another IAM user, or modifying their own permissions. This research was pioneered by Spencer Gietzen at Rhino Security Labs.  Remediation guidance can be found <a href=\"https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/\">here</a>.</p>",
+                "findings": [
+                    {
+                        "type": "PutUserPolicy",
+                        "actions": [
+                            "iam:putuserpolicy"
+                        ]
+                    }
+                ],
+                "links": {
+                    "PutUserPolicy": "https://pathfinding.cloud/paths/iam-007"
+                }
+            },
+            "DataExfiltration": {
+                "severity": "medium",
+                "description": "<div style=\"text-align:left\"><p>Policies with Data Exfiltration potential allow certain read-only IAM actions without resource constraints, such as <code>s3:GetObject</code>, <code>ssm:GetParameter*</code>, or <code>secretsmanager:GetSecretValue</code>. <br> <ul> <li>Unrestricted <code>s3:GetObject</code> permissions has a long history of customer data leaks.</li> <li><code>ssm:GetParameter*</code> and <code>secretsmanager:GetSecretValue</code> are both used to access secrets.</li> <li><code>rds:CopyDBSnapshot</code> and <code>rds:CreateDBSnapshot</code> can be used to exfiltrate RDS database contents.</li> </ul></p></div>",
+                "findings": []
+            },
+            "ResourceExposure": {
+                "severity": "high",
+                "description": "<p>Resource Exposure actions allow modification of Permissions to <a href=\"https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html\">resource-based policies</a> or otherwise can expose AWS resources to the public via similar actions that can lead to resource exposure - for example, the ability to modify <a href=\"https://docs.aws.amazon.com/ram/latest/userguide/what-is.html\">AWS Resource Access Manager</a>.</p>",
+                "findings": [
+                    "iam:PutUserPolicy"
+                ]
+            },
+            "ServiceWildcard": {
+                "severity": "medium",
+                "description": "<p>\"Service Wildcard\" is the unofficial way of referring to IAM policy statements that grant access to ALL actions under a service - like s3:*. Prioritizing the remediation of policies with this characteristic can help to efficiently reduce the total count of issues in the Cloudsplaining report.</p>",
+                "findings": []
+            },
+            "CredentialsExposure": {
+                "severity": "high",
+                "description": "<p>Credentials Exposure actions return credentials as part of the API response , such as ecr:GetAuthorizationToken, iam:UpdateAccessKey, and others. The full list is maintained here: https://gist.github.com/kmcquade/33860a617e651104d243c324ddf7992a</p>",
+                "findings": []
+            },
+            "InfrastructureModification": {
+                "severity": "low",
+                "description": "",
+                "findings": [
+                    "iam:PutUserPolicy"
+                ]
+            },
+            "is_excluded": false
+        },
+        "3f8d4acafda52c18b136162960b6a1f19c46e02090df4b2125727d390f419210": {
+            "PolicyName": "lambda-deployer",
+            "PolicyId": "3f8d4acafda52c18b136162960b6a1f19c46e02090df4b2125727d390f419210",
+            "PolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                    {
+                        "Effect": "Allow",
+                        "Action": [
+                            "iam:PassRole",
+                            "lambda:CreateFunction",
+                            "lambda:InvokeFunction"
+                        ],
+                        "Resource": "*"
+                    }
+                ]
+            },
+            "AttachedTo": {
+                "roles": [],
+                "groups": [],
+                "users": [
+                    "dev-kamran"
+                ]
+            },
+            "PrivilegeEscalation": {
+                "severity": "high",
+                "description": "<p>These policies allow a combination of IAM actions that allow a principal with these permissions to escalate their privileges - for example, by creating an access key for another IAM user, or modifying their own permissions. This research was pioneered by Spencer Gietzen at Rhino Security Labs.  Remediation guidance can be found <a href=\"https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/\">here</a>.</p>",
+                "findings": [
+                    {
+                        "type": "PassExistingRoleToNewLambdaThenInvoke",
+                        "actions": [
+                            "iam:passrole",
+                            "lambda:createfunction",
+                            "lambda:invokefunction"
+                        ]
+                    }
+                ],
+                "links": {
+                    "PassExistingRoleToNewLambdaThenInvoke": "https://pathfinding.cloud/paths/lambda-001"
+                }
+            },
+            "DataExfiltration": {
+                "severity": "medium",
+                "description": "<div style=\"text-align:left\"><p>Policies with Data Exfiltration potential allow certain read-only IAM actions without resource constraints, such as <code>s3:GetObject</code>, <code>ssm:GetParameter*</code>, or <code>secretsmanager:GetSecretValue</code>. <br> <ul> <li>Unrestricted <code>s3:GetObject</code> permissions has a long history of customer data leaks.</li> <li><code>ssm:GetParameter*</code> and <code>secretsmanager:GetSecretValue</code> are both used to access secrets.</li> <li><code>rds:CopyDBSnapshot</code> and <code>rds:CreateDBSnapshot</code> can be used to exfiltrate RDS database contents.</li> </ul></p></div>",
+                "findings": []
+            },
+            "ResourceExposure": {
+                "severity": "high",
+                "description": "<p>Resource Exposure actions allow modification of Permissions to <a href=\"https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html\">resource-based policies</a> or otherwise can expose AWS resources to the public via similar actions that can lead to resource exposure - for example, the ability to modify <a href=\"https://docs.aws.amazon.com/ram/latest/userguide/what-is.html\">AWS Resource Access Manager</a>.</p>",
+                "findings": [
+                    "iam:PassRole"
+                ]
+            },
+            "ServiceWildcard": {
+                "severity": "medium",
+                "description": "<p>\"Service Wildcard\" is the unofficial way of referring to IAM policy statements that grant access to ALL actions under a service - like s3:*. Prioritizing the remediation of policies with this characteristic can help to efficiently reduce the total count of issues in the Cloudsplaining report.</p>",
+                "findings": []
+            },
+            "CredentialsExposure": {
+                "severity": "high",
+                "description": "<p>Credentials Exposure actions return credentials as part of the API response , such as ecr:GetAuthorizationToken, iam:UpdateAccessKey, and others. The full list is maintained here: https://gist.github.com/kmcquade/33860a617e651104d243c324ddf7992a</p>",
+                "findings": []
+            },
+            "InfrastructureModification": {
+                "severity": "low",
+                "description": "",
+                "findings": [
+                    "iam:PassRole",
+                    "lambda:CreateFunction",
+                    "lambda:InvokeFunction"
+                ]
+            },
+            "is_excluded": false
+        },
+        "8894f31de61e1524c25607503c140cb61620ab3a302ce60c189f25b89f4cb0c6": {
+            "PolicyName": "key-rotation-helper",
+            "PolicyId": "8894f31de61e1524c25607503c140cb61620ab3a302ce60c189f25b89f4cb0c6",
+            "PolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                    {
+                        "Effect": "Allow",
+                        "Action": [
+                            "iam:CreateAccessKey",
+                            "iam:ListAccessKeys"
+                        ],
+                        "Resource": "*"
+                    }
+                ]
+            },
+            "AttachedTo": {
+                "roles": [],
+                "groups": [],
+                "users": [
+                    "ops-farid"
+                ]
+            },
+            "PrivilegeEscalation": {
+                "severity": "high",
+                "description": "<p>These policies allow a combination of IAM actions that allow a principal with these permissions to escalate their privileges - for example, by creating an access key for another IAM user, or modifying their own permissions. This research was pioneered by Spencer Gietzen at Rhino Security Labs.  Remediation guidance can be found <a href=\"https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/\">here</a>.</p>",
+                "findings": [
+                    {
+                        "type": "CreateAccessKey",
+                        "actions": [
+                            "iam:createaccesskey"
+                        ]
+                    }
+                ],
+                "links": {
+                    "CreateAccessKey": "https://pathfinding.cloud/paths/iam-002"
+                }
+            },
+            "DataExfiltration": {
+                "severity": "medium",
+                "description": "<div style=\"text-align:left\"><p>Policies with Data Exfiltration potential allow certain read-only IAM actions without resource constraints, such as <code>s3:GetObject</code>, <code>ssm:GetParameter*</code>, or <code>secretsmanager:GetSecretValue</code>. <br> <ul> <li>Unrestricted <code>s3:GetObject</code> permissions has a long history of customer data leaks.</li> <li><code>ssm:GetParameter*</code> and <code>secretsmanager:GetSecretValue</code> are both used to access secrets.</li> <li><code>rds:CopyDBSnapshot</code> and <code>rds:CreateDBSnapshot</code> can be used to exfiltrate RDS database contents.</li> </ul></p></div>",
+                "findings": []
+            },
+            "ResourceExposure": {
+                "severity": "high",
+                "description": "<p>Resource Exposure actions allow modification of Permissions to <a href=\"https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html\">resource-based policies</a> or otherwise can expose AWS resources to the public via similar actions that can lead to resource exposure - for example, the ability to modify <a href=\"https://docs.aws.amazon.com/ram/latest/userguide/what-is.html\">AWS Resource Access Manager</a>.</p>",
+                "findings": [
+                    "iam:CreateAccessKey"
+                ]
+            },
+            "ServiceWildcard": {
+                "severity": "medium",
+                "description": "<p>\"Service Wildcard\" is the unofficial way of referring to IAM policy statements that grant access to ALL actions under a service - like s3:*. Prioritizing the remediation of policies with this characteristic can help to efficiently reduce the total count of issues in the Cloudsplaining report.</p>",
+                "findings": []
+            },
+            "CredentialsExposure": {
+                "severity": "high",
+                "description": "<p>Credentials Exposure actions return credentials as part of the API response , such as ecr:GetAuthorizationToken, iam:UpdateAccessKey, and others. The full list is maintained here: https://gist.github.com/kmcquade/33860a617e651104d243c324ddf7992a</p>",
+                "findings": [
+                    "iam:CreateAccessKey"
+                ]
+            },
+            "InfrastructureModification": {
+                "severity": "low",
+                "description": "",
+                "findings": [
+                    "iam:CreateAccessKey"
+                ]
+            },
+            "is_excluded": false
+        },
+        "90ba5e4265b3dc581ade23e193a45bc6d246c864d8c65e09948798132ca2bc13": {
+            "PolicyName": "scoped-permissions",
+            "PolicyId": "90ba5e4265b3dc581ade23e193a45bc6d246c864d8c65e09948798132ca2bc13",
+            "PolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                    {
+                        "Effect": "Allow",
+                        "Action": "iam:PutUserPolicy",
+                        "Resource": "arn:aws:iam::111122223333:user/scoped-sevinc"
+                    },
+                    {
+                        "Effect": "Allow",
+                        "Action": "iam:PassRole",
+                        "Resource": "arn:aws:iam::111122223333:role/lambda-basic-exec"
+                    },
+                    {
+                        "Effect": "Allow",
+                        "Action": [
+                            "lambda:CreateFunction",
+                            "lambda:InvokeFunction"
+                        ],
+                        "Resource": "*"
+                    }
+                ]
+            },
+            "AttachedTo": {
+                "roles": [],
+                "groups": [],
+                "users": [
+                    "scoped-sevinc"
+                ]
+            },
+            "PrivilegeEscalation": {
+                "severity": "high",
+                "description": "<p>These policies allow a combination of IAM actions that allow a principal with these permissions to escalate their privileges - for example, by creating an access key for another IAM user, or modifying their own permissions. This research was pioneered by Spencer Gietzen at Rhino Security Labs.  Remediation guidance can be found <a href=\"https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/\">here</a>.</p>",
+                "findings": [],
+                "links": {}
+            },
+            "DataExfiltration": {
+                "severity": "medium",
+                "description": "<div style=\"text-align:left\"><p>Policies with Data Exfiltration potential allow certain read-only IAM actions without resource constraints, such as <code>s3:GetObject</code>, <code>ssm:GetParameter*</code>, or <code>secretsmanager:GetSecretValue</code>. <br> <ul> <li>Unrestricted <code>s3:GetObject</code> permissions has a long history of customer data leaks.</li> <li><code>ssm:GetParameter*</code> and <code>secretsmanager:GetSecretValue</code> are both used to access secrets.</li> <li><code>rds:CopyDBSnapshot</code> and <code>rds:CreateDBSnapshot</code> can be used to exfiltrate RDS database contents.</li> </ul></p></div>",
+                "findings": []
+            },
+            "ResourceExposure": {
+                "severity": "high",
+                "description": "<p>Resource Exposure actions allow modification of Permissions to <a href=\"https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_identity-vs-resource.html\">resource-based policies</a> or otherwise can expose AWS resources to the public via similar actions that can lead to resource exposure - for example, the ability to modify <a href=\"https://docs.aws.amazon.com/ram/latest/userguide/what-is.html\">AWS Resource Access Manager</a>.</p>",
+                "findings": []
+            },
+            "ServiceWildcard": {
+                "severity": "medium",
+                "description": "<p>\"Service Wildcard\" is the unofficial way of referring to IAM policy statements that grant access to ALL actions under a service - like s3:*. Prioritizing the remediation of policies with this characteristic can help to efficiently reduce the total count of issues in the Cloudsplaining report.</p>",
+                "findings": []
+            },
+            "CredentialsExposure": {
+                "severity": "high",
+                "description": "<p>Credentials Exposure actions return credentials as part of the API response , such as ecr:GetAuthorizationToken, iam:UpdateAccessKey, and others. The full list is maintained here: https://gist.github.com/kmcquade/33860a617e651104d243c324ddf7992a</p>",
+                "findings": []
+            },
+            "InfrastructureModification": {
+                "severity": "low",
+                "description": "",
+                "findings": [
+                    "lambda:CreateFunction",
+                    "lambda:InvokeFunction"
+                ]
+            },
+            "is_excluded": false
+        }
+    },
+    "exclusions": {
+        "policies": [
+            "AWSServiceRoleFor*",
+            "*ServiceRolePolicy",
+            "*ServiceLinkedRolePolicy",
+            "AdministratorAccess",
+            "service-role*",
+            "aws-service-role*",
+            "/service-role*",
+            "/aws-service-role*",
+            "MyRole"
+        ],
+        "roles": [
+            "service-role*",
+            "aws-service-role*"
+        ],
+        "users": [
+            ""
+        ],
+        "groups": [
+            ""
+        ],
+        "include-actions": [
+            "s3:GetObject",
+            "ssm:GetParameter",
+            "ssm:GetParameters",
+            "ssm:GetParametersByPath",
+            "secretsmanager:GetSecretValue",
+            "rds:CopyDBSnapshot",
+            "rds:CreateDBSnapshot"
+        ],
+        "exclude-actions": [
+            ""
+        ],
+        "known-accounts": [
+            ""
+        ]
+    },
+    "links": {
+        "logs:CreateLogStream": "https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_CreateLogStream.html",
+        "iam:PutUserPolicy": "https://docs.aws.amazon.com/IAM/latest/APIReference/API_PutUserPolicy.html",
+        "logs:PutLogEvents": "https://docs.aws.amazon.com/AmazonCloudWatchLogs/latest/APIReference/API_PutLogEvents.html",
+        "lambda:InvokeFunction": "https://docs.aws.amazon.com/lambda/latest/dg/API_Invoke.html",
+        "iam:CreateAccessKey": "https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateAccessKey.html",
+        "lambda:CreateFunction": "https://docs.aws.amazon.com/lambda/latest/dg/API_CreateFunction.html",
+        "iam:PassRole": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html"
+    }
+}

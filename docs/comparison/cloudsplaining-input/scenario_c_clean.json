@@ -1,0 +1,174 @@
+{
+  "UserDetailList": [
+    {
+      "UserName": "ro-aysel",
+      "Arn": "arn:aws:iam::111122223333:user/ro-aysel",
+      "GroupList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "ReadOnlyAccess",
+          "PolicyArn": "arn:aws:iam::aws:policy/ReadOnlyAccess"
+        }
+      ],
+      "UserPolicyList": [],
+      "Path": "/",
+      "UserId": "AIDAEXAMPLE619735805231DCCB"
+    },
+    {
+      "UserName": "admin-root",
+      "Arn": "arn:aws:iam::111122223333:user/admin-root",
+      "GroupList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "AdministratorAccess",
+          "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+        }
+      ],
+      "UserPolicyList": [],
+      "Path": "/",
+      "UserId": "AIDAEXAMPLE4E5E2963E3381889"
+    }
+  ],
+  "GroupDetailList": [],
+  "RoleDetailList": [
+    {
+      "RoleName": "ci-deployer",
+      "Arn": "arn:aws:iam::111122223333:role/ci-deployer",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "AWS": "arn:aws:iam::111122223333:root"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "AttachedManagedPolicies": [],
+      "RolePolicyList": [
+        {
+          "PolicyName": "deploy-image-resizer-only",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "lambda:UpdateFunctionCode",
+                "Resource": "arn:aws:lambda:eu-west-1:111122223333:function:image-resizer"
+              }
+            ]
+          }
+        }
+      ],
+      "Path": "/",
+      "RoleId": "AROAEXAMPLE54F5222836058A2B"
+    },
+    {
+      "RoleName": "lambda-basic-role",
+      "Arn": "arn:aws:iam::111122223333:role/lambda-basic-role",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "lambda.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "AttachedManagedPolicies": [],
+      "RolePolicyList": [
+        {
+          "PolicyName": "write-logs",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "logs:CreateLogStream",
+                  "logs:PutLogEvents"
+                ],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "Path": "/",
+      "RoleId": "AROAEXAMPLEDBF729525497A615"
+    }
+  ],
+  "Policies": [
+    {
+      "PolicyName": "ReadOnlyAccess",
+      "Arn": "arn:aws:iam::aws:policy/ReadOnlyAccess",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "s3:Get*",
+                  "s3:List*",
+                  "lambda:Get*",
+                  "lambda:List*",
+                  "iam:Get*",
+                  "iam:List*",
+                  "ec2:Describe*"
+                ],
+                "Resource": "*"
+              }
+            ]
+          },
+          "CreateDate": "2024-01-01T00:00:00+00:00"
+        }
+      ],
+      "Path": "/",
+      "PolicyId": "ANPAEXAMPLECFA5C6B0FE5C9C78",
+      "CreateDate": "2024-01-01T00:00:00+00:00",
+      "UpdateDate": "2024-01-01T00:00:00+00:00",
+      "AttachmentCount": 1,
+      "IsAttachable": true,
+      "Description": ""
+    },
+    {
+      "PolicyName": "AdministratorAccess",
+      "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          },
+          "CreateDate": "2024-01-01T00:00:00+00:00"
+        }
+      ],
+      "Path": "/",
+      "PolicyId": "ANPAEXAMPLEFDB97C724346FDE3",
+      "CreateDate": "2024-01-01T00:00:00+00:00",
+      "UpdateDate": "2024-01-01T00:00:00+00:00",
+      "AttachmentCount": 1,
+      "IsAttachable": true,
+      "Description": ""
+    }
+  ]
+}

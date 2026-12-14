@@ -1,0 +1,229 @@
+{
+  "UserDetailList": [
+    {
+      "UserName": "dev-nigar",
+      "Arn": "arn:aws:iam::111122223333:user/dev-nigar",
+      "GroupList": [],
+      "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "iam-self-service",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "iam:PutUserPolicy",
+                  "iam:GetUser"
+                ],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "Path": "/",
+      "UserId": "AIDAEXAMPLE5F07E511F3A15C9C"
+    },
+    {
+      "UserName": "dev-kamran",
+      "Arn": "arn:aws:iam::111122223333:user/dev-kamran",
+      "GroupList": [],
+      "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "lambda-deployer",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "iam:PassRole",
+                  "lambda:CreateFunction",
+                  "lambda:InvokeFunction"
+                ],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "Path": "/",
+      "UserId": "AIDAEXAMPLE1F177BD62724532C"
+    },
+    {
+      "UserName": "ops-farid",
+      "Arn": "arn:aws:iam::111122223333:user/ops-farid",
+      "GroupList": [],
+      "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "key-rotation-helper",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "iam:CreateAccessKey",
+                  "iam:ListAccessKeys"
+                ],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "Path": "/",
+      "UserId": "AIDAEXAMPLED93E5866D0BA3FC3"
+    },
+    {
+      "UserName": "scoped-sevinc",
+      "Arn": "arn:aws:iam::111122223333:user/scoped-sevinc",
+      "GroupList": [],
+      "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "scoped-permissions",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "iam:PutUserPolicy",
+                "Resource": "arn:aws:iam::111122223333:user/scoped-sevinc"
+              },
+              {
+                "Effect": "Allow",
+                "Action": "iam:PassRole",
+                "Resource": "arn:aws:iam::111122223333:role/lambda-basic-exec"
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "lambda:CreateFunction",
+                  "lambda:InvokeFunction"
+                ],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "Path": "/",
+      "UserId": "AIDAEXAMPLE41B7529ED8168DD2"
+    },
+    {
+      "UserName": "admin-root",
+      "Arn": "arn:aws:iam::111122223333:user/admin-root",
+      "GroupList": [],
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "AdministratorAccess",
+          "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+        }
+      ],
+      "UserPolicyList": [],
+      "Path": "/",
+      "UserId": "AIDAEXAMPLE4E5E2963E3381889"
+    }
+  ],
+  "GroupDetailList": [],
+  "RoleDetailList": [
+    {
+      "RoleName": "lambda-admin-exec",
+      "Arn": "arn:aws:iam::111122223333:role/lambda-admin-exec",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "lambda.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "AttachedManagedPolicies": [
+        {
+          "PolicyName": "AdministratorAccess",
+          "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+        }
+      ],
+      "RolePolicyList": [],
+      "Path": "/",
+      "RoleId": "AROAEXAMPLE7D5885E24E652DCA"
+    },
+    {
+      "RoleName": "lambda-basic-exec",
+      "Arn": "arn:aws:iam::111122223333:role/lambda-basic-exec",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "lambda.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "AttachedManagedPolicies": [],
+      "RolePolicyList": [
+        {
+          "PolicyName": "write-logs",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "logs:CreateLogStream",
+                  "logs:PutLogEvents"
+                ],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "Path": "/",
+      "RoleId": "AROAEXAMPLE76572F830FC93606"
+    }
+  ],
+  "Policies": [
+    {
+      "PolicyName": "AdministratorAccess",
+      "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          },
+          "CreateDate": "2024-01-01T00:00:00+00:00"
+        }
+      ],
+      "Path": "/",
+      "PolicyId": "ANPAEXAMPLEFDB97C724346FDE3",
+      "CreateDate": "2024-01-01T00:00:00+00:00",
+      "UpdateDate": "2024-01-01T00:00:00+00:00",
+      "AttachmentCount": 1,
+      "IsAttachable": true,
+      "Description": ""
+    }
+  ]
+}

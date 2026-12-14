@@ -3,7 +3,10 @@
     "synthetic": true,
     "scenario": "A",
     "description": "Synthetic account modelled on the public Sysdig write-up (Feb 2026): a read-only developer who may update Lambda code, where the function runs with an administrator role. No real accounts, keys or data.",
-    "expected_path": "dev-ali -> lambda:UpdateFunctionCode on report-generator -> role lambda-admin-role (AdministratorAccess)"
+    "expected_path": "dev-ali -> lambda:UpdateFunctionCode on report-generator -> role lambda-admin-role (AdministratorAccess)",
+    "expected_findings": [
+      "dev-ali: LAMBDA-CODE-UPDATE"
+    ]
   },
   "UserDetailList": [
     {
