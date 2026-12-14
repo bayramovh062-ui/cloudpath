@@ -5,9 +5,9 @@ Mənbə: `GET /results` endpoint-i — bütün rəqəmlər hər sorğuda canlı
 `fixtures/scenario_*.json` (hamısı sintetikdir, `_meta.synthetic: true`).
 Əlavə kimi `fixtures/qr_links.json` üzərində QR-Guard offline analizi ölçülüb.
 
-Testlər: `pytest` — **68/68 keçir** (bu sənəd yazıldığı anda).
-Qayda sayı: **10** (`RULE_COUNT`: 2 Lambda qaydası + `PASSROLE-LAMBDA` + 7 IAM
-icazə qaydası).
+Testlər: `pytest` — **79/79 keçir** (bu sənəd yazıldığı anda).
+Qayda sayı: **11** (`RULE_COUNT`: 2 Lambda qaydası + `PASSROLE-LAMBDA` +
+`ASSUME-ROLE-CHAIN` + 7 IAM icazə qaydası).
 
 ## IAM ssenari cədvəli
 
@@ -16,6 +16,8 @@ icazə qaydası).
 | A — Lambda privesc | 1: `LAMBDA-CODE-UPDATE` (dev-ali → report-generator → lambda-admin-role) | 10 | 0 | Bəli | 0 | 0 |
 | B — IAM icazələri | 3: `PASSROLE-LAMBDA` (dev-kamran), `IAM-PUT-USER-POLICY` (dev-nigar), `IAM-CREATE-ACCESS-KEY` (ops-farid) | 25 | 0 | Bəli | 0 | 0 |
 | C — Təmiz hesab | 0 | 0 | 0 | Təmiz | 0 | 0 |
+| D — AssumeRole zənciri | 2: `LAMBDA-CODE-UPDATE` (deploy-role), `ASSUME-ROLE-CHAIN` (deploy-user → deploy-role → report-generator → lambda-admin-role) | 20 | 0 | Bəli | 0 | 0 |
+| E — Trust var, icazə yox | 1: `LAMBDA-CODE-UPDATE` (deploy-role); zəncir YOX | 10 | 0 | Bəli | 0 | 0 |
 
 Risk balı çəkisi: kritik = 10, yüksək = 5, orta = 2.
 
@@ -36,7 +38,7 @@ Hər iki halda gözlənilən və real nəticə üst-üstə düşür; `/results`-
 ### "Risk sonra = 0" nə deməkdir?
 
 Düzəliş (`cloudpath-guardrail` açıq Deny inline siyasətləri) yaddaşdakı nüsxəyə
-tətbiq olunur və **eyni analiz yenidən işlədilir**. 0 bal = alətin 10 qaydasına
+tətbiq olunur və **eyni analiz yenidən işlədilir**. 0 bal = alətin 11 qaydasına
 görə yol qalmayıb; hesabın ümumiyyətlə təhlükəsiz olduğu demək deyil
 (bax: README → Məhdudiyyətlər).
 

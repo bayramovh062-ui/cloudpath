@@ -108,6 +108,8 @@ EXPECTED_FINDINGS = {
     "scenario_a_lambda_privesc": 1,
     "scenario_b_iam_permissions": 3,
     "scenario_c_clean": 0,
+    "scenario_d_assume_chain": 2,
+    "scenario_e_assume_no_permission": 1,
 }
 
 

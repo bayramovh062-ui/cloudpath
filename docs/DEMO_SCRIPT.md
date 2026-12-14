@@ -49,7 +49,7 @@ localhost:5173 açıq olsun.
 - **Səhifə:** `/analiz` — yuxarı panel.
 - **Hərəkət:** Stat kartlarını göstərin: Risk balı, Tapıntı, İstifadəçi, Rol.
 - **Gözlənilən:** Risk balı **10**, 1 tapıntı; altında izah mətni
-  («Risk balı 0 = bilinən 10 qaydaya görə yol tapılmadı…»).
+  («Risk balı 0 = bilinən 11 qaydaya görə yol tapılmadı…»).
 - **Replik:**
   > «Alət bir kritik tapıntı tapdı: «dev-ali» istifadəçisi administrator deyil,
   > amma admin rolu ilə işləyən Lambda funksiyasının kodunu dəyişə bilir.

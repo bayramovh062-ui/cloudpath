@@ -80,13 +80,13 @@ Key semantics (keep consistent):
 
 ## 8. Status and next tasks
 
-Done: parser, graph, 10 rules (incl. LAMBDA-CONFIG-UPDATE), fixes and verification, risk score + note, scenarios A/B/C, FastAPI, frontend (browser-verified), QR-Guard (analysis + QR image decode), tests (68 passing), Phase A hardening, Phase B docs (README, docs/DEMO_SCRIPT.md, docs/RESULTS.md, docs/CloudPath_Project_Document.docx, docs/CloudPath_Presentation.pptx via docs/build_documents.py, docs/VIDEO_STORYBOARD.md). See README status for the exact list.
+Done: parser, graph, 11 rules (incl. LAMBDA-CONFIG-UPDATE and ASSUME-ROLE-CHAIN), fixes and verification, risk score + note, scenarios A/B/C, FastAPI, frontend (browser-verified), QR-Guard (analysis + QR image decode), tests (79 passing), Phase A hardening, Phase B docs (README, docs/DEMO_SCRIPT.md, docs/RESULTS.md, docs/CloudPath_Project_Document.docx, docs/CloudPath_Presentation.pptx via docs/build_documents.py, docs/VIDEO_STORYBOARD.md). See README status for the exact list.
 
 Next, in order:
 1. DONE: `backend/api.py` (FastAPI) with /analyze, /verify, /samples, /results, /qr/check, /qr/decode.
 2. DONE, verified in a browser: Frontend (React + Cytoscape.js): upload, graph with highlighted paths, finding cards (story, policy, fix), **Fix** button, before/after score, attack-replay animation.
 3. DONE except real-camera testing: QR-Guard (minimal): QR decode (opencv/pyzbar), URL checks without opening the page, brand-impersonation (Levenshtein + brand list incl. AWS/Microsoft/Google/Okta and local banks/services), Azerbaijani explanation, test set of about 20 benign + 20 suspicious links (text only).
-4. Phase C (roadmap): multi-step sts:AssumeRole chain rule — groundwork exists in parser/graph (`can_assume`, `is_effective_admin`) and an unregistered draft `rules/assume_chain.py`; NOT part of Phase A/B and not enabled.
+4. DONE (Phase C): ASSUME-ROLE-CHAIN rule detects multi-step sts:AssumeRole chains (scenarios D/E fixtures); replay shows real intermediate hops.
 5. Record the demo video manually following docs/VIDEO_STORYBOARD.md.
 6. Real IAM export test (with the owner's consent), official DOCX template if required by the contest.
 

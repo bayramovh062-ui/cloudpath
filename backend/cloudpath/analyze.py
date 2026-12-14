@@ -14,6 +14,7 @@ from pathlib import Path
 from .graph import build_graph
 from .parser import Account, build_account
 from .rules import RULES
+from .rules.assume_chain import run as run_assume_chains
 from .rules.base import Finding
 from .scoring import risk_score
 
@@ -23,6 +24,9 @@ def analyze(account: Account) -> list[Finding]:
     findings: list[Finding] = []
     for rule in RULES:
         findings += rule(account, graph)
+    # Multi-step AssumeRole chains need the single-step findings as input
+    # (they define which principals can already escalate in one step).
+    findings += run_assume_chains(account, graph, findings)
     findings.sort(key=lambda f: (f.attacker, f.rule_id, f.path))
     return findings
 

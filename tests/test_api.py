@@ -19,7 +19,13 @@ def test_health():
 
 def test_samples_list_and_get():
     ids = {s["id"] for s in client.get("/samples").json()}
-    assert ids == {"scenario_a_lambda_privesc", "scenario_b_iam_permissions", "scenario_c_clean"}
+    assert ids == {
+        "scenario_a_lambda_privesc",
+        "scenario_b_iam_permissions",
+        "scenario_c_clean",
+        "scenario_d_assume_chain",
+        "scenario_e_assume_no_permission",
+    }
     assert "UserDetailList" in sample("scenario_a_lambda_privesc")
     assert client.get("/samples/nope").status_code == 404
     assert client.get("/samples/..%2Fparser").status_code == 404
@@ -85,6 +91,37 @@ def test_results_table_is_measured_not_hardcoded():
     assert all(r["false_positives"] == 0 and r["missed"] == 0 for r in rows.values())
     assert rows["scenario_c_clean"]["paths"] == 0
     assert data["qr_guard"]["suspicious_total"] > 0
+
+
+def test_analyze_scenario_d_assume_chain():
+    data = client.post("/analyze", json=sample("scenario_d_assume_chain")).json()
+    assert data["summary"]["findings"] == 2
+    assert data["summary"]["risk_score"] == 20
+    assert data["summary"]["rules_checked"] == 11
+    by_rule = {f["rule_id"]: f for f in data["findings"]}
+    assert set(by_rule) == {"LAMBDA-CODE-UPDATE", "ASSUME-ROLE-CHAIN"}
+    chain = by_rule["ASSUME-ROLE-CHAIN"]
+    # The replay must show the real path including the Lambda hop, not a shortcut.
+    kinds = [s["type"] for s in chain["replay"]]
+    assert kinds == ["can_assume", "can_update_code", "runs_as", "is_admin"]
+    targets = [s["target"] for s in chain["replay"]]
+    assert FN in targets  # the Lambda function is an intermediate step
+    assert chain["replay"][0]["source"].endswith("user/deploy-user")
+    assert chain["replay"][0]["target"].endswith("role/deploy-role")
+
+
+def test_analyze_scenario_e_no_chain_without_assume_permission():
+    data = client.post("/analyze", json=sample("scenario_e_assume_no_permission")).json()
+    assert data["summary"]["findings"] == 1
+    assert data["findings"][0]["rule_id"] == "LAMBDA-CODE-UPDATE"
+
+
+def test_verify_scenario_d_blocks_the_chain():
+    data = client.post("/verify", json=sample("scenario_d_assume_chain")).json()
+    assert data["score_before"] == 20
+    assert data["score_after"] == 0
+    assert data["after"]["summary"]["findings"] == 0
+    assert data["paths_removed"] == 2
 
 
 def test_invalid_bodies_are_rejected_cleanly():

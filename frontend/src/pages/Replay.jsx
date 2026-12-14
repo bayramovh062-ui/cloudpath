@@ -7,6 +7,7 @@ import { Btn, ErrorBox, Icon, Policy, SEV } from "../components/ui.jsx";
 const STEP_LABEL = {
   can_update_code: "Kod yenilənməsi", runs_as: "Rol icrası", is_admin: "Admin ələ keçirmə",
   has_permission: "İcazənin istifadəsi", passes_role: "Rolun ötürülməsi", escalates: "Yüksəlmə",
+  can_assume: "Rolun götürülməsi",
 };
 
 /** Lay the finding's own path out left to right: x by depth, y by order within a depth. */
@@ -36,7 +37,10 @@ export default function Replay() {
 
   const finding = result?.findings.find((f) => f.id === fid);
   const replay = finding?.replay;
-  const graph = useMemo(() => (finding ? pathGraph(result, replay) : null), [finding, result, replay]);
+  const graph = useMemo(
+    () => (finding && replay?.length ? pathGraph(result, replay) : null),
+    [finding, result, replay]
+  );
   const last = replay ? replay.length - 1 : 0;
 
   useEffect(() => {
@@ -45,7 +49,7 @@ export default function Replay() {
     return () => clearTimeout(t);
   }, [playing, step, speed, last, replay]);
 
-  if (!finding) return <Navigate to={result ? "/analiz" : "/"} replace />;
+  if (!finding || !replay?.length) return <Navigate to={result ? "/analiz" : "/"} replace />;
   const sev = SEV[finding.severity] || SEV.medium;
 
   async function remediate() {

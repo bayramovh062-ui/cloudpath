@@ -68,6 +68,17 @@ def finding_view(account: Account, finding: Finding, index: int) -> tuple[dict, 
                 _step(role_arn, OUTCOME_ID, "is_admin",
                       "Funksiya admin hüquqları ilə işləyir: hesab ələ keçirilir")
             )
+    elif finding.rule_id == "ASSUME-ROLE-CHAIN":
+        # Replay is the real detected path: every hop (assume, code update,
+        # runs_as, is_admin, ...) was recorded by the rule in evidence["hops"].
+        # Malformed/missing hops yield no steps rather than fabricated ones.
+        hops = ev.get("hops") if isinstance(ev, dict) else None
+        if isinstance(hops, list):
+            steps = [
+                _step(h["source"], h["target"], h["type"], h["text"])
+                for h in hops
+                if isinstance(h, dict) and all(k in h for k in ("source", "target", "type", "text"))
+            ]
     else:
         extra_nodes.append({"id": perm_id, "label": finding.path[1], "kind": "permission", "admin": False})
         steps = [

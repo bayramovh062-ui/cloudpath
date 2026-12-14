@@ -17,15 +17,16 @@ Bazarda oxşar alətlər var (Prowler, PMapper, Cloudsplaining, cloud-audit və 
 - [x] Struktur, README, .gitignore, pytest
 - [x] IAM parser (user/group/role, inline + managed, trust, Lambda–rol əlaqəsi; NotAction/NotResource dəstəyi)
 - [x] Hücum qrafı (networkx)
-- [x] 10 qayda: LAMBDA-CODE-UPDATE, LAMBDA-CONFIG-UPDATE, PASSROLE-LAMBDA, 7 data-driven IAM qaydası (`rules/permission_rules.py`)
+- [x] 11 qayda: LAMBDA-CODE-UPDATE, LAMBDA-CONFIG-UPDATE, PASSROLE-LAMBDA, ASSUME-ROLE-CHAIN, 7 data-driven IAM qaydası
 - [x] Düzəliş generatoru (açıq Deny siyasəti), düzəlişi tətbiq edib yenidən yoxlama (`fixes.verify`), risk balı + `risk_score_note`
-- [x] Sintetik ssenarilər A, B, C və 68 test
+- [x] Sintetik ssenarilər A–E və 79 test
 - [x] CLI: `python -m cloudpath.analyze <json> [--verify]`
 - [x] FastAPI: `/analyze`, `/verify`, `/samples`, `/results`, `/qr/check`, `/qr/decode`; CORS, `ALLOW_LIVE`
 - [x] Frontend (React + Cytoscape.js): JSON yüklə, qraf, tapıntı kartları, "Düzəlt", əvvəl/sonra, hücum təkrarı animasiyası — brauzerdə yoxlanıb
 - [x] QR-Guard: QR oxuma, link çıxarma, açmadan yoxlama, Azərbaycan dilində izah, 40 linklik test seti
 - [x] Sənədlər: `docs/DEMO_SCRIPT.md`, `docs/RESULTS.md`, `docs/CloudPath_Project_Document.docx`, `docs/CloudPath_Presentation.pptx` (generator: `docs/build_documents.py`), `docs/VIDEO_STORYBOARD.md`
 - [ ] Demo video (manual yazı, storyboard hazır), real IAM ixracı ilə yoxlama, rəsmi DOCX şablonu
+- [x] ASSUME-ROLE-CHAIN qaydası (Phase C): User → Deploy Role → Lambda → Admin Role zənciri, müsbət/neqativ fixture-lər, verify sübutu
 
 ## Qalan iş və cədvəl
 

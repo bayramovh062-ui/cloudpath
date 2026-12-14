@@ -1,0 +1,121 @@
+{
+  "_meta": {
+    "synthetic": true,
+    "scenario": "D",
+    "description": "Synthetic account for multi-step AssumeRole chains: a user who may assume a deploy role, the deploy role may update a Lambda function, and the function runs with an administrator role. No real accounts, keys or data.",
+    "expected_findings": [
+      "deploy-role: LAMBDA-CODE-UPDATE",
+      "deploy-user: ASSUME-ROLE-CHAIN"
+    ],
+    "expected_total": 2
+  },
+  "UserDetailList": [
+    {
+      "Path": "/",
+      "UserName": "deploy-user",
+      "UserId": "AIDAEXAMPLEDEPLOY01",
+      "Arn": "arn:aws:iam::111122223333:user/deploy-user",
+      "GroupList": [],
+      "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "assume-deploy-role",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "sts:AssumeRole",
+                "Resource": "arn:aws:iam::111122223333:role/deploy-role"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "GroupDetailList": [],
+  "RoleDetailList": [
+    {
+      "Path": "/",
+      "RoleName": "deploy-role",
+      "RoleId": "AROAEXAMPLEDEPLOY001",
+      "Arn": "arn:aws:iam::111122223333:role/deploy-role",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": { "AWS": "arn:aws:iam::111122223333:root" },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "AttachedManagedPolicies": [],
+      "RolePolicyList": [
+        {
+          "PolicyName": "lambda-deploy",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "lambda:UpdateFunctionCode",
+                  "lambda:UpdateFunctionConfiguration"
+                ],
+                "Resource": "arn:aws:lambda:eu-west-1:111122223333:function:*"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Path": "/",
+      "RoleName": "lambda-admin-role",
+      "RoleId": "AROAEXAMPLELAMBDAADM1",
+      "Arn": "arn:aws:iam::111122223333:role/lambda-admin-role",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": { "Service": "lambda.amazonaws.com" },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "AttachedManagedPolicies": [
+        { "PolicyName": "AdministratorAccess", "PolicyArn": "arn:aws:iam::aws:policy/AdministratorAccess" }
+      ],
+      "RolePolicyList": []
+    }
+  ],
+  "Policies": [
+    {
+      "PolicyName": "AdministratorAccess",
+      "Arn": "arn:aws:iam::aws:policy/AdministratorAccess",
+      "DefaultVersionId": "v1",
+      "PolicyVersionList": [
+        {
+          "VersionId": "v1",
+          "IsDefaultVersion": true,
+          "Document": {
+            "Version": "2012-10-17",
+            "Statement": [
+              { "Effect": "Allow", "Action": "*", "Resource": "*" }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "LambdaFunctions": [
+    {
+      "FunctionName": "report-generator",
+      "FunctionArn": "arn:aws:lambda:eu-west-1:111122223333:function:report-generator",
+      "Role": "arn:aws:iam::111122223333:role/lambda-admin-role"
+    }
+  ]
+}
