@@ -45,7 +45,7 @@ export default function Landing() {
           Oğurlanmış girişdən bulud hesabının ələ keçirilməsinə qədər yol
         </h1>
         <p className="font-body text-body-lg text-text-secondary">
-          İcazələri offline analiz edir, düzəliş təklif edir və yolun bağlandığını yenidən yoxlayır.
+          İcazələri lokal backend-də offline analiz edir, düzəliş təklif edir və yolun bağlandığını yenidən yoxlayır.
         </p>
       </section>
 
@@ -63,6 +63,9 @@ export default function Landing() {
             {busy ? "Analiz edilir..." : "IAM JSON faylını bura at"}
           </p>
           <p className="font-mono text-mono-sm text-text-secondary">aws iam get-account-authorization-details çıxışı</p>
+          <p className="font-label text-label-sm text-warning-text inline-flex items-center gap-gutter-xs justify-center">
+            <Icon name="warning" size={16} />Real AWS açarlarını, secret-ləri və ya canlı hesab ixracını YÜKLƏMƏYİN — yalnız sintetik/test məlumatı istifadə edin.
+          </p>
         </div>
         <input ref={input} type="file" accept=".json,application/json" className="sr-only"
           onChange={(e) => e.target.files[0] && fromFile(e.target.files[0])} />
@@ -89,7 +92,9 @@ export default function Landing() {
       <section className="bg-surface-panel border border-border rounded px-gutter-md py-gutter-md flex items-center gap-gutter-sm">
         <Icon name="lock" className="text-text-secondary shrink-0" />
         <p className="font-body text-body-md text-text-secondary">
-          Yalnız oxuma rejimi. AWS-ə qoşulmur, heç nə dəyişmir. Test məlumatları sintetikdir.
+          Yalnız oxuma rejimi: alət AWS-ə qoşulmur, heç nə dəyişmir; yüklənən
+          məlumat lokal backend tərəfindən analiz edilir və heç yerdə saxlanmır.
+          Test məlumatları sintetikdir.
         </p>
       </section>
     </main>

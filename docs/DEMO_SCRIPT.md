@@ -15,7 +15,7 @@ localhost:5173 açıq olsun.
 - **Səhifə:** `http://localhost:5173/` (Ana səhifə)
 - **Hərəkət:** Başlanğıc ekranını göstərin.
 - **Gözlənilən:** "Oğurlanmış girişdən bulud hesabının ələ keçirilməsinə qədər yol"
-  başlığı, fayl yükləmə sahəsi və A/B/C nümunə ssenari kartları.
+  başlığı, fayl yükləmə sahəsi (real açar yükləməmə xəbərdarlığı ilə) və 14 nümunə ssenari kartı (A–O).
 - **Replik:**
   > «Bu gün CloudPath-i təqdim edirəm — iki qatlı müdafiə sistemi. Birinci
   > qat saxta QR kodları saxlayır, ikinci qat isə hücumçu artıq daxil olsa belə,
@@ -31,7 +31,9 @@ localhost:5173 açıq olsun.
   > «Problem budur: hücumçu phishing ilə giriş məlumatı oğurlayır — 2026-cı ildə
   > QR fişinq sürətlə artır. Sonra AWS hesabında hər icazə təkbaşına zərərsiz
   > görünür, amma birlikdə Administrator hüququna aparan yol yaradır. Bizim
-  > alət bu yolları avtomatik tapır.»
+  > alət bu yolları avtomatik tapır — üstəlik, bəzi tapıntılar (məsələn, ictimai
+  > S3 bucket və ya IMDSv1) avtomatik düzəlmir, manual müdaxilə tələb edir —
+  > bunu gizlətmirik.»
 
 ## 3. Ssenari seçimi / yükləmə (~20 saniyə)
 
@@ -49,7 +51,7 @@ localhost:5173 açıq olsun.
 - **Səhifə:** `/analiz` — yuxarı panel.
 - **Hərəkət:** Stat kartlarını göstərin: Risk balı, Tapıntı, İstifadəçi, Rol.
 - **Gözlənilən:** Risk balı **10**, 1 tapıntı; altında izah mətni
-  («Risk balı 0 = bilinən 11 qaydaya görə yol tapılmadı…»).
+  («Risk balı 0 = bilinən 16 qaydaya görə yol tapılmadı…»).
 - **Replik:**
   > «Alət bir kritik tapıntı tapdı: «dev-ali» istifadəçisi administrator deyil,
   > amma admin rolu ilə işləyən Lambda funksiyasının kodunu dəyişə bilir.
@@ -100,11 +102,14 @@ localhost:5173 açıq olsun.
   > işlətməklə sübut edir: yol bağlandı, risk balı 10-dan 0-a düşdü. Bu, sadəcə
   > 'siyasət yazdıq' demək deyil — alət yolun həqiqətən yox olduğunu yoxlayır.»
 
-## 9. Digər ssenarilər (~20 saniyə — istəyə bağlı)
+## 9. Digər ssenarilər (~30 saniyə — istəyə bağlı)
 
-- **Səhifə:** `/analiz`-dən çıxıb ana səhifədə «B» ssenarisini açın.
-- **Gözlənilən:** 3 tapıntı, risk balı 25 → 0 (PASSROLE-LAMBDA, IAM-PUT-USER-POLICY,
-  IAM-CREATE-ACCESS-KEY). «C» ssenarisi təmiz çıxmalıdır.
+- **Səhifə:** `/analiz`-dən çıxıb ana səhifədə «D» ssenarisini açın (AssumeRole zənciri).
+- **Gözlənilən:** 2 tapıntı — «deploy-user» istifadəçisi deploy rolunu assume edir,
+  funksiya admin rolu ilə işləyir; risk balı 10 → 0.
+- **Əlavə (istəyə bağlı):** «B» — 3 tapıntı, 25 → 0; «J» və ya «L» — manual
+  remediation nümunəsi: «Düzəlt» basıldıqda tapıntı açıq qalır, uydurma Deny
+  tətbiq olunmur; «C» təmiz çıxmalıdır.
 - **Replik:**
   > «Digər ssenaridə bir neçə fərqli yüksəlmə yolu var — hamısı tapılır və
   > hamısı düzəlişdən sonra bağlanır. «C» ssenarisi isə düzgün qurulub və
@@ -124,8 +129,9 @@ localhost:5173 açıq olsun.
 ## 11. Nəticələr və yekun (~15 saniyə)
 
 - **Səhifə:** naviqasiyada **«Nəticələr»** → `/netice`.
-- **Gözlənilən:** Ssenari A/B/C cədvəli: tapılan yollar, əvvəl/sonra risk
-  balları, «yol bağlandı»; QR-Guard test nəticələri (20/20).
+- **Gözlənilən:** Ssenari A–O cədvəli: tapılan yollar, əvvəl/sonra risk
+  balları, «yol bağlandı», gözlənilən/əsl nəticə uyğunsuzluqları; QR-Guard test
+  nəticələri (20/20 benign, 20/20 şübhəli).
 - **Replik:**
   > «Yekun: CloudPath hücumçunun yolunu tapır, izah edir, düzəldir və düzəlişi
   > sübut edir — tam offline, real açar tələb etmədən. Təşəkkür edirəm.»
@@ -136,5 +142,6 @@ localhost:5173 açıq olsun.
 
 - Demo tam offline işləyə bilər; `live` rejimi yalnız Presentation zamanı
   aktivdirsə domen yaşı dəqiqləşər (public deployment-də `ALLOW_LIVE=0`).
-- «AssumeRole zənciri» funksiyası hələ tamamlanmayıb — demo-da göstərilməməlidir.
-- Vaxt əgər darıxdırsa, 9-cu bölməni (B/C ssenariləri) atlamaq olar.
+- Phase G ilə tapıntılar filtr/qruplaşdırma, JSON/Markdown hesabat ixracı və
+  əvvəl/sonra siyasət fərqi ilə birlikdə göstərilə bilər (istəyə bağlı, vaxt qalsa).
+- Vaxt əgər darıxdırsa, 9-cu bölməni (D/B/C ssenariləri) atlamaq olar.

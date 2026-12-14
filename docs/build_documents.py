@@ -376,6 +376,8 @@ def build_docx(arch_png):
     bullet(doc, "Alət read-only və offline-dir; düzəliş yalnız yaddaşdakı nüsxədədir.")
     bullet(doc, "API gövdə limiti 5 MB, CORS whitelist, ALLOW_LIVE susmaya görə sönülüdür (yalnız =1 açır).")
     bullet(doc, "QR-Guard səhifəni açmır, JavaScript icra etmir, daxili IP-lərə sorğunu bloklayır.")
+    bullet(doc, "Frontend-in şrift və ikonları lokal host olunur (fonts/); CDN asılılığı yoxdur — səhifə tam offline işləyir.")
+    bullet(doc, "Yükləmə sahəsində real AWS açarlarını yükləməmə xəbərdarlığı göstərilir; analiz lokal backend tərəfindən aparılır.")
 
     # 16. Məhdudiyyətlər
     h1(doc, "16. Məlum məhdudiyyətlər")

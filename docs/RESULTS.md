@@ -58,7 +58,7 @@ Hər iki halda gözlənilən və real nəticə üst-üstə düşür; `/results`-
 ### "Risk sonra = 0" nə deməkdir?
 
 Düzəliş (`cloudpath-guardrail` açıq Deny inline siyasətləri) yaddaşdakı nüsxəyə
-tətbiq olunur və **eyni analiz yenidən işlədilir**. 0 bal = alətin 11 qaydasına
+tətbiq olunur və **eyni analiz yenidən işlədilir**. 0 bal = alətin 16 qaydasına
 görə yol qalmayıb; hesabın ümumiyyətlə təhlükəsiz olduğu demək deyil
 (bax: README → Məhdudiyyətlər).
 

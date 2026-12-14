@@ -17,12 +17,12 @@ Bazarda oxşar alətlər var (Prowler, PMapper, Cloudsplaining, cloud-audit və 
 - [x] Struktur, README, .gitignore, pytest
 - [x] IAM parser (user/group/role, inline + managed, trust, Lambda–rol əlaqəsi; NotAction/NotResource dəstəyi)
 - [x] Hücum qrafı (networkx)
-- [x] 11 qayda: LAMBDA-CODE-UPDATE, LAMBDA-CONFIG-UPDATE, PASSROLE-LAMBDA, ASSUME-ROLE-CHAIN, 7 data-driven IAM qaydası
+- [x] 16 qayda: 2 Lambda, PASSROLE-LAMBDA, PASSROLE-EC2, CLOUDTRAIL-EVASION, LAMBDA-ENV-SECRETS, S3-PUBLIC-BUCKET, EC2-IMDSV1 (3-ü manual), ASSUME-ROLE-CHAIN, 7 data-driven IAM qaydası
 - [x] Düzəliş generatoru (açıq Deny siyasəti), düzəlişi tətbiq edib yenidən yoxlama (`fixes.verify`), risk balı + `risk_score_note`
 - [x] Sintetik ssenarilər A–O və 149 test
 - [x] CLI: `python -m cloudpath.analyze <json> [--verify]`
 - [x] FastAPI: `/analyze`, `/verify`, `/samples`, `/results`, `/qr/check`, `/qr/decode`; CORS, `ALLOW_LIVE`
-- [x] Frontend (React + Cytoscape.js): JSON yüklə, qraf, tapıntı kartları, "Düzəlt", əvvəl/sonra, hücum təkrarı animasiyası — brauzerdə yoxlanıb
+- [x] Frontend (React + Cytoscape.js): JSON yüklə, qraf, tapıntı kartları, "Düzəlt", əvvəl/sonra, hücum təkrarı animasiyası, filtr/qruplaşdırma, JSON+MD hesabat, siyasət fərqi, özünü hosting edən şriftlər (tam offline) — brauzerdə yoxlanıb
 - [x] QR-Guard: QR oxuma, link çıxarma, açmadan yoxlama, Azərbaycan dilində izah, 40 linklik test seti
 - [x] Sənədlər: `docs/DEMO_SCRIPT.md`, `docs/RESULTS.md`, `docs/CloudPath_Project_Document.docx`, `docs/CloudPath_Presentation.pptx` (generator: `docs/build_documents.py`), `docs/VIDEO_STORYBOARD.md`
 - [ ] Demo video (manual yazı, storyboard hazır), real IAM ixracı ilə yoxlama, rəsmi DOCX şablonu
@@ -65,3 +65,5 @@ Fərziyyə: həftə içi 2-3 saat, həftə sonu daha çox.
 ## Növbəti addım
 
 `backend/api.py` (FastAPI): `/analyze` və `/verify` endpoint-ləri, mövcud `analyze()` və `verify()` funksiyalarını çağırır.
+
+- [x] Phase H: nümunə düymələri A–O tam görünür (D daxil); yükləmə xəbərdarlığı + lokal backend sözləri; offline frontend (Google Fonts → lokal woff2); demo ssenarisi yeniləndi; DOCX/PPTX sinxron; 2 təkrarlı Dress rehearsal (`docs/DEMO_REHEARSAL.md`); offline yoxlama (`docs/OFFLINE_VERIFICATION.md`)
