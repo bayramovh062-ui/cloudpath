@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useApp } from "../state.jsx";
 import Graph from "../components/Graph.jsx";
-import { Btn, Icon, Policy } from "../components/ui.jsx";
+import PolicyDiff from "../components/PolicyDiff.jsx";
+import { Btn, Icon, Policy, SEV } from "../components/ui.jsx";
 
 function CopyBtn({ doc }) {
   const [done, setDone] = useState(false);
@@ -82,12 +83,48 @@ export default function Fixed() {
                   <span className="font-mono text-mono-sm text-success-text">{g.policy_name}</span>
                 </header>
                 <Policy doc={g.policy} />
+                <details className="border-t border-border pt-gutter-xs">
+                  <summary className="cursor-pointer font-label text-label-sm text-on-surface-panel hover:text-accent-blue select-none py-gutter-xs">
+                    Siyasət fərqi (əvvəl → sonra)
+                  </summary>
+                  <PolicyDiff diff={g.diff} />
+                </details>
               </div>
               <footer><CopyBtn doc={g.policy} /></footer>
             </article>
           ))}
         </div>
       </section>
+
+      {after.findings.length > 0 && (
+        <section aria-label="Qalan tapıntılar" className="flex flex-col gap-gutter-md">
+          <h2 className="font-headline text-headline-md text-on-surface">Qalan tapıntılar</h2>
+          <p className="font-body text-body-md text-text-secondary">
+            Bu tapıntılar üçün avtomatik guardrail yaradılmayıb — əsas konfiqurasiya
+            dəyişilməli və yenidən analiz edilməlidir. Guardrail onları bağlamır.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            {after.findings.map((f) => {
+              const sev = SEV[f.severity] || SEV.medium;
+              return (
+                <article key={f.id} className={`bg-surface-panel border border-border border-l-4 ${sev.border} rounded p-gutter-md flex flex-col gap-gutter-sm`}>
+                  <header className="flex items-center justify-between gap-gutter-sm">
+                    <span className={`inline-flex px-2 py-0.5 rounded-sm font-label text-label-sm ${sev.badge}`}>{sev.label}</span>
+                    <span className="flex items-center gap-gutter-xs">
+                      {f.manual_remediation && (
+                        <span className="inline-flex px-2 py-0.5 rounded-sm font-label text-label-sm bg-warning-surface text-on-warning-surface">Manual remediation</span>
+                      )}
+                      <code className="font-mono text-mono-sm text-text-secondary">{f.rule_id}</code>
+                    </span>
+                  </header>
+                  <h3 className="font-title text-title-md text-on-surface-panel">{f.title}</h3>
+                  <p className="font-body text-body-md text-text-secondary">{f.story}</p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <section className="bg-surface-panel border border-border rounded px-gutter-md py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
         <p className="font-body text-body-md text-text-secondary">

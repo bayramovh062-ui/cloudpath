@@ -75,9 +75,10 @@ ALLOW_LIVE=1 uvicorn api:app --port 8000
 - [x] Repo strukturu, IAM parser, hücum qrafı
 - [x] 16 qayda: Lambda (2), `PASSROLE-LAMBDA`, `PASSROLE-EC2`, `CLOUDTRAIL-EVASION`, `LAMBDA-ENV-SECRETS`, `S3-PUBLIC-BUCKET`, `EC2-IMDSV1`, `ASSUME-ROLE-CHAIN`, 7 IAM icazə qaydası
 - [x] Düzəliş generatoru, düzəlişdən sonra yenidən yoxlama, risk balı
-- [x] Sintetik ssenarilər A–O (132 test keçir)
-- [x] FastAPI (`/analyze`, `/verify`, `/samples`, `/results`, `/qr/check`, `/qr/decode`), testlər `tests/test_api.py`
+- [x] Sintetik ssenarilər A–O (149 test keçir)
+- [x] FastAPI (`/analyze`, `/verify`, `/samples`, `/results`, `/report` (JSON/MD ixrac), `/qr/check`, `/qr/decode`), testlər `tests/test_api.py`
 - [x] Frontend (Stitch dizaynı əsasında): yükləmə, analiz paneli, hücum təkrarı, düzəliş nəticəsi, nəticələr cədvəli, QR-Guard səhifəsi — brauzerdə yoxlanıb
+- [x] Tapıntı UX-i: hesab (attacker) + severity filtrləri, qruplaşdırma, JSON/Markdown hesabat ixracı (filtrlər hesabatda göstərilir), guardrail-lər üçün əvvəl/sonra siyasət fərqi, "Qalan tapıntılar" bölməsi
 - [x] QR-Guard: link analizi, QR şəkli oxuma (opencv), 40 linklik sintetik test seti (20/20 benign, 20/20 suspicious), testlər `tests/test_qrguard.py`
 - [x] QR-Guard təhlükəsizlik sərtləşdirməsi: DNS bir dəfə resolve olunur, sorğu yalnız təsdiqlənmiş IP-yə gedir (rebinding qoruması), Host/SNI orijinal hostu saxlayır, hər redirect yenidən yoxlanılır, `ALLOW_LIVE` susmaya görə sönülüdür
 - [x] Sənədlər: demo ssenarisi, nəticələr cədvəli, layihə sənədi (DOCX), prezentasiya (PPTX)

@@ -5,7 +5,7 @@ Mənbə: `GET /results` endpoint-i — bütün rəqəmlər hər sorğuda canlı
 `fixtures/scenario_*.json` (hamısı sintetikdir, `_meta.synthetic: true`).
 Əlavə kimi `fixtures/qr_links.json` üzərində QR-Guard offline analizi ölçülüb.
 
-Testlər: `pytest` — **132/132 keçir** (bu sənəd yazıldığı anda).
+Testlər: `pytest` — **149/149 keçir** (bu sənəd yazıldığı anda).
 Qayda sayı: **16** (`RULE_COUNT`: 2 Lambda qaydası + `PASSROLE-LAMBDA` +
 `PASSROLE-EC2` + `CLOUDTRAIL-EVASION` + `LAMBDA-ENV-SECRETS` +
 `S3-PUBLIC-BUCKET` + `EC2-IMDSV1` + `ASSUME-ROLE-CHAIN` + 7 IAM icazə qaydası).

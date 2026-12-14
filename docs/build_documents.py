@@ -4,7 +4,7 @@ Requires: python-docx, python-pptx, pillow  (pip install python-docx python-pptx
 
 Run from the repo root:  python docs/build_documents.py
 All content describes the actual implementation; numbers come from the real
-rule/test counts (16 rules, 132 tests) and the /results fixtures.
+rule/test counts (16 rules, 149 tests) and the /results fixtures.
 """
 from pathlib import Path
 
@@ -241,6 +241,11 @@ def build_docx(arch_png):
     bullet(doc, "QR-Guard: linki açmadan yoxlayır — yönləndirmə zənciri, domen yaşı, brend təqlidi, daxili IP-yə yönləndirmə (SSRF qoruması).")
     bullet(doc, "CloudPath: IAM ixracını oxuyur → hücum qrafı qurur → 16 qayda ilə yol tapır → tapıntı kartları + hazır Deny siyasəti → «Düzəlt» düyməsi → yenidən analiz → risk balı əvvəl/sonra.")
     p(doc, "İnteraktiv hücum təkrarı (replay) animasiyası hücum yolunu addım-addım göstərir — demo mərkəzidir.")
+    p(doc, "İstifadəçi təcrübəsi: tapıntılar hesab (principal) və severity üzrə "
+         "filtrlənib qruplaşdırılır; nəticələr JSON və ya Markdown hesabat kimi "
+         "ixrac olunur (aktiv filtrlər hesabatda göstərilir); hər guardrail üçün "
+         "əvvəl/sonra siyasət fərqi göstərilir; manual remediation tapıntıları "
+         "avtomatik düzəliş kimi göstərilmir.")
 
     # 5. Sistem arxitekturası
     h1(doc, "5. Sistem arxitekturası")
@@ -281,7 +286,7 @@ def build_docx(arch_png):
               ["Backend", "Python 3.12, FastAPI, uvicorn, networkx, pydantic"],
               ["Frontend", "React 18, Vite 5, Tailwind CSS, Cytoscape.js, react-router-dom"],
               ["QR-Guard", "Python (urllib, Levenshtein-distance brend müqayisəsi), OpenCV/pyzbar (şəkil decode)"],
-              ["Test", "pytest (132 test), FastAPI TestClient"],
+              ["Test", "pytest (149 test), FastAPI TestClient"],
               ["Sənədlər", "python-docx, python-pptx, Pillow (docs/build_documents.py)"],
           ])
 
@@ -351,7 +356,7 @@ def build_docx(arch_png):
 
     # 14. Testlər və nəticələr
     h1(doc, "14. Testlər və nəticələr")
-    p(doc, "pytest: 132/132 keçir. /results endpoint-i sintetik ssenarilər üzrə "
+    p(doc, "pytest: 149/149 keçir. /results endpoint-i sintetik ssenarilər üzrə "
          "canlı ölçmə verir:")
     table(doc,
           ["Ssenari", "Tapılan yol", "Risk əvvəl", "Risk sonra", "Yol bağlandı?"],
@@ -518,6 +523,7 @@ def build_pptx(arch_png):
         ("CloudPath (2-ci qat):", 0),
         ("IAM ixracı → hücum qrafı → 16 qayda → tapıntılar + hazır Deny / manual remediation → 'Düzəlt' → yenidən analiz → risk balı əvvəl/sonra", 1),
         ("Replay: hücum yolunun addım-addım animasiyası", 0),
+        ("UX: filtr/qruplaşdırma, JSON+Markdown hesabat ixracı, əvvəl/sonra siyasət fərqi", 0),
     ])
 
     # 5. Arxitektura
@@ -603,7 +609,7 @@ def build_pptx(arch_png):
     tb = s.shapes.add_textbox(Inches(0.6), Inches(4.6), Inches(12.2), Inches(2.2))
     tf = tb.text_frame; tf.word_wrap = True
     for i, txt in enumerate([
-        "• pytest: 132/132 keçir",
+        "• pytest: 149/149 keçir",
         "• /results endpoint-i hər sorğuda canlı verify() hesablayır",
         "• B ssenarisində düzgün scope-lu istifadəçilər yanlış müsbət vermir",
     ]):

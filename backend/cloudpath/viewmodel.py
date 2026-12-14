@@ -12,6 +12,7 @@ from .analyze import analyze
 from .fixes import POLICY_NAME, fix_policy, verify
 from .graph import build_graph
 from .parser import Account, build_account
+from .policy_diff import diff_policies
 from .rules import RULE_COUNT
 from .rules.base import Finding
 from .scoring import risk_score, risk_score_note
@@ -218,7 +219,22 @@ def analyze_raw(raw: dict) -> dict:
     }
 
 
-def _guardrails(fixed_raw: dict) -> list[dict]:
+def _inline_policies(raw: dict, kind: str, name: str) -> list[dict]:
+    detail_key, name_key, list_key = (
+        ("UserDetailList", "UserName", "UserPolicyList")
+        if kind == "user"
+        else ("RoleDetailList", "RoleName", "RolePolicyList")
+    )
+    for entry in raw.get(detail_key, []):
+        if entry.get(name_key) == name:
+            return [
+                {"PolicyName": p.get("PolicyName"), "PolicyDocument": p.get("PolicyDocument")}
+                for p in entry.get(list_key) or []
+            ]
+    return []
+
+
+def _guardrails(raw: dict, fixed_raw: dict) -> list[dict]:
     out: list[dict] = []
     for detail_key, name_key, list_key, kind in (
         ("UserDetailList", "UserName", "UserPolicyList", "user"),
@@ -227,12 +243,15 @@ def _guardrails(fixed_raw: dict) -> list[dict]:
         for entry in fixed_raw.get(detail_key, []):
             for policy in entry.get(list_key) or []:
                 if policy.get("PolicyName") == POLICY_NAME:
+                    after = _inline_policies(fixed_raw, kind, entry[name_key])
+                    before = _inline_policies(raw, kind, entry[name_key])
                     out.append(
                         {
                             "principal": entry[name_key],
                             "kind": kind,
                             "policy_name": POLICY_NAME,
                             "policy": policy["PolicyDocument"],
+                            "diff": diff_policies(before, after),
                         }
                     )
     return out
@@ -248,5 +267,5 @@ def verify_raw(raw: dict) -> dict:
         "score_before": result["score_before"],
         "score_after": result["score_after"],
         "paths_removed": len(result["before"]) - len(result["after"]),
-        "guardrails": _guardrails(result["fixed_raw"]),
+        "guardrails": _guardrails(raw, result["fixed_raw"]),
     }

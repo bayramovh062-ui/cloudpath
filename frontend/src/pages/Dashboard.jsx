@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useApp } from "../state.jsx";
+import { downloadReport } from "../api.js";
 import Graph from "../components/Graph.jsx";
 import { Btn, ErrorBox, Icon, Policy, SEV, Stat } from "../components/ui.jsx";
 
@@ -9,15 +10,44 @@ const LEGEND = [
   ["bg-[#64748B]", "İcazə"], ["bg-danger border-2 border-[#EAB308]", "Administrator"],
 ];
 
+const SEV_RANK = { critical: 0, high: 1, medium: 2 };
+
 export default function Dashboard() {
   const { result, fix } = useApp();
   const nav = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [account, setAccount] = useState("all");
+  const [severity, setSeverity] = useState("all");
+  const [exporting, setExporting] = useState("");
   if (!result) return <Navigate to="/" replace />;
 
   const { summary: s, findings } = result;
   const clean = s.findings === 0;
+
+  const accounts = [...new Set(findings.map((f) => f.attacker).filter(Boolean))].sort();
+  const severities = [...new Set(findings.map((f) => f.severity))].sort(
+    (a, b) => (SEV_RANK[a] ?? 9) - (SEV_RANK[b] ?? 9)
+  );
+  const filtered = findings.filter(
+    (f) =>
+      (account === "all" || f.attacker === account) &&
+      (severity === "all" || f.severity === severity)
+  );
+  const filtersActive = account !== "all" || severity !== "all";
+
+  // Group displayed findings by attacker (account), sorted by severity then id.
+  const groups = [];
+  for (const f of [...filtered].sort(
+    (a, b) =>
+      (a.attacker || "").localeCompare(b.attacker || "") ||
+      (SEV_RANK[a.severity] ?? 9) - (SEV_RANK[b.severity] ?? 9) ||
+      a.id.localeCompare(b.id)
+  )) {
+    const last = groups[groups.length - 1];
+    if (last && last.attacker === (f.attacker || "")) last.items.push(f);
+    else groups.push({ attacker: f.attacker || "(naməlum)", items: [f] });
+  }
 
   async function remediate() {
     setBusy(true);
@@ -29,6 +59,26 @@ export default function Dashboard() {
       setBusy(false);
     }
   }
+
+  async function exportReport(format) {
+    setExporting(format);
+    setError("");
+    try {
+      // Filters are reflected in the export; the scope is stated inside the file.
+      await downloadReport(
+        result,
+        filtersActive ? filtered.map((f) => f.id) : null,
+        format
+      );
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setExporting("");
+    }
+  }
+
+  const selectCls =
+    "bg-surface border border-border rounded px-2 py-1.5 font-label text-label-sm text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-blue";
 
   return (
     <main className="flex-1 max-w-7xl w-full mx-auto px-gutter-xl py-gutter-lg grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-gutter-lg items-start">
@@ -74,49 +124,110 @@ export default function Dashboard() {
       </section>
 
       <aside aria-label="Tapıntılar siyahısı" className="flex flex-col gap-gutter-md lg:max-h-[760px] lg:overflow-y-auto lg:pr-gutter-xs">
+        {findings.length > 0 && (
+          <div className="bg-surface-panel border border-border rounded p-gutter-md flex flex-col gap-gutter-sm">
+            <div className="flex flex-wrap items-center gap-gutter-sm">
+              <label className="flex items-center gap-gutter-xs font-label text-label-sm text-text-secondary">
+                Hesab
+                <select className={selectCls} value={account} onChange={(e) => setAccount(e.target.value)}>
+                  <option value="all">Hamısı</option>
+                  {accounts.map((a) => (
+                    <option key={a} value={a}>{a}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex items-center gap-gutter-xs font-label text-label-sm text-text-secondary">
+                Severity
+                <select className={selectCls} value={severity} onChange={(e) => setSeverity(e.target.value)}>
+                  <option value="all">Hamısı</option>
+                  {severities.map((sv) => (
+                    <option key={sv} value={sv}>{(SEV[sv] || SEV.medium).label}</option>
+                  ))}
+                </select>
+              </label>
+              {filtersActive && (
+                <Btn className="!px-3 !py-1.5 !text-label-sm" onClick={() => { setAccount("all"); setSeverity("all"); }}>
+                  <Icon name="filter_alt_off" size={16} />Filtrləri təmizlə
+                </Btn>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-t border-border pt-gutter-sm">
+              <span className="font-label text-label-sm text-text-secondary">
+                {filtered.length === findings.length
+                  ? `${findings.length} tapıntı`
+                  : `${filtered.length} / ${findings.length} tapıntı göstərilir`}
+              </span>
+              <span className="flex items-center gap-gutter-xs">
+                <Btn className="!px-3 !py-1.5 !text-label-sm" disabled={!!exporting} onClick={() => exportReport("json")}>
+                  <Icon name="download" size={16} />{exporting === "json" ? "Yaradılır…" : "JSON"}
+                </Btn>
+                <Btn className="!px-3 !py-1.5 !text-label-sm" disabled={!!exporting} onClick={() => exportReport("md")}>
+                  <Icon name="download" size={16} />{exporting === "md" ? "Yaradılır…" : "Markdown"}
+                </Btn>
+              </span>
+            </div>
+            <p className="font-label text-label-sm text-text-secondary">
+              Hesabat göstərilən tapıntıları ixrac edir{filtersActive ? " (aktiv filtrlər tətbiq olunur)" : " (bütün tapıntılar)"}.
+            </p>
+          </div>
+        )}
         {clean && (
           <div className="bg-success-surface border border-success rounded p-gutter-md text-body-md text-on-success-surface">
             Bu hesabda bilinən yüksəlmə yolu tapılmadı.
           </div>
         )}
-        {findings.map((f) => {
-          const sev = SEV[f.severity] || SEV.medium;
-          return (
-            <article key={f.id} className={`bg-surface-panel border border-border border-l-4 ${sev.border} rounded p-gutter-md flex flex-col gap-gutter-sm`}>
-              <header className="flex items-center justify-between gap-gutter-sm">
-                <span className={`inline-flex px-2 py-0.5 rounded-sm font-label text-label-sm ${sev.badge}`}>{sev.label}</span>
-                <span className="flex items-center gap-gutter-xs">
-                  {f.manual_remediation && (
-                    <span className="inline-flex px-2 py-0.5 rounded-sm font-label text-label-sm bg-warning-surface text-on-warning-surface">Manual remediation</span>
+        {!clean && findings.length > 0 && filtered.length === 0 && (
+          <div className="bg-surface-panel border border-border rounded p-gutter-md text-body-md text-text-secondary">
+            Bu filtrlərə uyğun tapıntı yoxdur. Filtrləri təmizləyin.
+          </div>
+        )}
+        {groups.map((g) => (
+          <div key={g.attacker} className="flex flex-col gap-gutter-md">
+            {groups.length > 1 && (
+              <h2 className="font-label text-label-sm text-text-secondary uppercase tracking-wide pt-gutter-xs">
+                Hesab: <span className="font-mono text-mono-sm text-on-surface-panel">{g.attacker}</span>
+              </h2>
+            )}
+            {g.items.map((f) => {
+              const sev = SEV[f.severity] || SEV.medium;
+              return (
+                <article key={f.id} className={`bg-surface-panel border border-border border-l-4 ${sev.border} rounded p-gutter-md flex flex-col gap-gutter-sm`}>
+                  <header className="flex items-center justify-between gap-gutter-sm">
+                    <span className={`inline-flex px-2 py-0.5 rounded-sm font-label text-label-sm ${sev.badge}`}>{sev.label}</span>
+                    <span className="flex items-center gap-gutter-xs">
+                      {f.manual_remediation && (
+                        <span className="inline-flex px-2 py-0.5 rounded-sm font-label text-label-sm bg-warning-surface text-on-warning-surface">Manual remediation</span>
+                      )}
+                      <code className="font-mono text-mono-sm text-text-secondary">{f.rule_id}</code>
+                    </span>
+                  </header>
+                  <h2 className="font-title text-title-md text-on-surface-panel">{f.title}</h2>
+                  <p className="font-body text-body-md text-text-secondary">{f.story}</p>
+                  <p className="font-body text-body-md text-on-surface-panel">
+                    <span className="font-label text-label-lg text-success-text">Düzəliş: </span>{f.recommendation}
+                  </p>
+                  <div className="pt-gutter-xs">
+                    <Btn className="!px-3 !py-1.5 !text-label-sm" onClick={() => nav(`/replay/${f.id}`)}>
+                      <Icon name="play_arrow" size={16} />Hücumu təkrar göstər
+                    </Btn>
+                  </div>
+                  {f.policy ? (
+                    <details className="pt-gutter-xs border-t border-border">
+                      <summary className="cursor-pointer font-label text-label-sm text-on-surface-panel hover:text-accent-blue select-none py-gutter-xs">
+                        Guardrail siyasəti
+                      </summary>
+                      <Policy doc={f.policy} />
+                    </details>
+                  ) : (
+                    <p className="pt-gutter-xs border-t border-border font-label text-label-sm text-text-secondary">
+                      Manual remediation: avtomatik Deny ilə bağlanmır, konfiqurasiya dəyişilməlidir.
+                    </p>
                   )}
-                  <code className="font-mono text-mono-sm text-text-secondary">{f.rule_id}</code>
-                </span>
-              </header>
-              <h2 className="font-title text-title-md text-on-surface-panel">{f.title}</h2>
-              <p className="font-body text-body-md text-text-secondary">{f.story}</p>
-              <p className="font-body text-body-md text-on-surface-panel">
-                <span className="font-label text-label-lg text-success-text">Düzəliş: </span>{f.recommendation}
-              </p>
-              <div className="pt-gutter-xs">
-                <Btn className="!px-3 !py-1.5 !text-label-sm" onClick={() => nav(`/replay/${f.id}`)}>
-                  <Icon name="play_arrow" size={16} />Hücumu təkrar göstər
-                </Btn>
-              </div>
-              {f.policy ? (
-                <details className="pt-gutter-xs border-t border-border">
-                  <summary className="cursor-pointer font-label text-label-sm text-on-surface-panel hover:text-accent-blue select-none py-gutter-xs">
-                    Guardrail siyasəti
-                  </summary>
-                  <Policy doc={f.policy} />
-                </details>
-              ) : (
-                <p className="pt-gutter-xs border-t border-border font-label text-label-sm text-text-secondary">
-                  Manual remediation: avtomatik Deny ilə bağlanmır, konfiqurasiya dəyişilməlidir.
-                </p>
-              )}
-            </article>
-          );
-        })}
+                </article>
+              );
+            })}
+          </div>
+        ))}
       </aside>
     </main>
   );

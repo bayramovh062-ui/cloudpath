@@ -12,9 +12,10 @@ from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
+from cloudpath.report import build_json_report, build_markdown_report
 from cloudpath.viewmodel import analyze_raw, verify_raw
 from qrguard.decode import DecodeError, decode_qr
 from qrguard.service import check_url, evaluate
@@ -102,6 +103,37 @@ def analyze_endpoint(raw: dict = Body(...)):
 @app.post("/verify")
 def verify_endpoint(raw: dict = Body(...)):
     return _run(verify_raw, raw)
+
+
+class ReportRequest(BaseModel):
+    """Report export: the analysis result the UI already has, plus optional
+    finding ids matching the active filters (None = all findings)."""
+
+    result: dict
+    finding_ids: list[str] | None = None
+    format: str = "json"  # "json" | "md"
+
+
+@app.post("/report")
+def report_endpoint(req: ReportRequest):
+    fmt = req.format.lower()
+    if fmt == "json":
+        body = json.dumps(
+            build_json_report(req.result, req.finding_ids), ensure_ascii=False, indent=2
+        )
+        media = "application/json"
+        ext = "json"
+    elif fmt in ("md", "markdown"):
+        body = build_markdown_report(req.result, req.finding_ids)
+        media = "text/markdown; charset=utf-8"
+        ext = "md"
+    else:
+        raise HTTPException(status_code=422, detail="Format yalnız 'json' və ya 'md' ola bilər.")
+    return Response(
+        content=body,
+        media_type=media,
+        headers={"Content-Disposition": f'attachment; filename="cloudpath-report.{ext}"'},
+    )
 
 
 def _expected_count(meta: dict):

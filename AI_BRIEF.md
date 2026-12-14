@@ -80,7 +80,7 @@ Key semantics (keep consistent):
 
 ## 8. Status and next tasks
 
-Done: parser, graph, 16 rules (incl. LAMBDA-CONFIG-UPDATE, ASSUME-ROLE-CHAIN and the Phase F set), fixes and verification, risk score + note, scenarios A/B/C, FastAPI, frontend (browser-verified), QR-Guard (analysis + QR image decode), tests (132 passing), Phase A hardening, Phase B docs (README, docs/DEMO_SCRIPT.md, docs/RESULTS.md, docs/CloudPath_Project_Document.docx, docs/CloudPath_Presentation.pptx via docs/build_documents.py, docs/VIDEO_STORYBOARD.md). See README status for the exact list.
+Done: parser, graph, 16 rules (incl. LAMBDA-CONFIG-UPDATE, ASSUME-ROLE-CHAIN and the Phase F set), fixes and verification, risk score + note, scenarios A/B/C, FastAPI, frontend (browser-verified), QR-Guard (analysis + QR image decode), tests (149 passing), Phase G UX (filters, JSON/Markdown reports, policy diffs), Phase A hardening, Phase B docs (README, docs/DEMO_SCRIPT.md, docs/RESULTS.md, docs/CloudPath_Project_Document.docx, docs/CloudPath_Presentation.pptx via docs/build_documents.py, docs/VIDEO_STORYBOARD.md). See README status for the exact list.
 
 Next, in order:
 1. DONE: `backend/api.py` (FastAPI) with /analyze, /verify, /samples, /results, /qr/check, /qr/decode.
