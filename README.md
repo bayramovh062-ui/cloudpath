@@ -4,7 +4,7 @@ QR fişinqdən bulud hesabının ələ keçirilməsinə qədər iki qatlı müda
 
 **BEU Kiberinnovasiya 2026** müsabiqəsi üçün layihə (fərdi iştirak). İstiqamət: Şəbəkə və Sistem Təhlükəsizliyi.
 
-Layihənin ətraflı izahı (başqa AI və ya yeni iştirakçı üçün): [AI_BRIEF.md](AI_BRIEF.md). Plan: [PLAN.md](PLAN.md).
+Layihənin ətraflı izahı (başqa AI və ya yeni iştirakçı üçün): [AI_BRIEF.md](AI_BRIEF.md). Plan: [PLAN.md](PLAN.md). Demo ssenarisi: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md). Ölçmə nəticələri: [docs/RESULTS.md](docs/RESULTS.md). Layihə sənədi: `docs/CloudPath_Project_Document.docx`, prezentasiya: `docs/CloudPath_Presentation.pptx`.
 
 ## Nədir
 
@@ -13,16 +13,31 @@ Layihənin ətraflı izahı (başqa AI və ya yeni iştirakçı üçün): [AI_BR
 
 ## Təhlükəsizlik prinsipləri
 
-- Sistem **offline** işləyir, AWS açarı tələb etmir və heç nəyi dəyişmir.
+- Sistem **offline** işləyir, AWS açarı tələb etmir və heç nəyi dəyişmir (düzəliş yalnız yaddaşdakı kopiyada tətbiq olunur).
 - Repoda **yalnız sintetik** məlumat var (`fixtures/`). Real hesab ixracını və ya açarları bura qoymayın.
 - Linklər yoxlananda səhifə açılmır, JavaScript icra edilmir, daxili IP-lərə sorğu bloklanır.
 
-## Giriş formatı
+## Məhdudiyyətlər
 
-1. `aws iam get-account-authorization-details > iam.json`
-2. İstəyə görə: `aws lambda list-functions`-un `Functions` siyahısı `LambdaFunctions` açarı ilə eyni fayla əlavə olunur (funksiya və rolun əlaqəsi üçün).
+CloudPath tam AWS IAM avtorizasiya simulatoru **deyil** və hər mümkün imtiyaz yüksəlişi yolunu tapdığını **iddia etmir**. Aşağıdakılar dəqiq qiymətləndirilmir:
 
-## İşə salmaq
+- **Permission boundary-lər** dəqiq qiymətləndirilmir (sərhəd Crossing davranışı tam modellaşdırılmır).
+- **AWS Organizations SCP** siyasətləri dəqiq qiymətləndirilmir (SCP-lər ixrac formatında yoxdur).
+- **Resurs əsaslı siyasətlər** (S3 bucket policy, KMS key policy, Lambda resource policy və s.) dəqiq qiymətləndirilmir — yalnız identity-based siyasətlər oxunur.
+- **IAM Condition** qiymətləndirməsi dəqiq deyil: `Condition` olan Allow **xərçəng kimi sayılır** (müdafiəçi üçün ən pis hal), Condition olan Deny isə nəzərə alınmır.
+- **Cross-account** icazə modelləri modellaşdırılmır: yalnız eyni hesab daxilindəki principal-lar arasındakı keçidlər analiz olunur.
+- Risk balı 0 = yalnız alətin öz 10 qaydasına görə yol tapılmadı; hesabın təhlükəsiz olduğu demək deyil.
+
+## Analiz necə işləyir
+
+1. **Parser** (`cloudpath/parser.py`): `aws iam get-account-authorization-details` çıxışını oxuyur — istifadəçilər, rollar, inline və managed siyasətlər, Lambda funksiyası–icra rolu əlaqəsi. Hər principal üçün `can(action, resource)` sorğusu cavablandırılır; `NotAction`, `NotResource`, `iam:*` və `arn:aws:iam::*:user/*` kimi nümunələr AWS semantikasına uyğun şərh olunur.
+2. **Hücum qrafı** (`cloudpath/graph.py`): principal → Lambda funksiyası (`can_update_code`) → icra rolu (`runs_as`) istiqamətində şəbəkə qurulur.
+3. **Qaydalar** (`cloudpath/rules/`): 10 qayda — 2 Lambda qaydası (`LAMBDA-CODE-UPDATE`, `LAMBDA-CONFIG-UPDATE`), `PASSROLE-LAMBDA` və 7 data-driven IAM icazə qaydası.
+4. **Tapıntılar**: hər biri Azərbaycan dilində hekayə, tövsiyə, sübut (`evidence`) və maşın üçün düzəliş təsviri (`fix`) daşıyır.
+5. **Risk balı** (`cloudpath/scoring.py`): kritik = 10, yüksək = 5, orta = 2. Bal yalnız tapılan yolları sayır.
+6. **Düzəliş və yoxlama** (`cloudpath/fixes.py`): hər tapıntı üçün `cloudpath-guardrail` adlı açıq Deny inline siyasəti yaradılır, yaddaşdakı nüsxəyə tətbiq olunur və **eyni analiz yenidən işlədilir** — yolun bağlandığı və balın düşdüyü sübut olunur.
+
+## Quraşdırma və işə salmaq
 
 ```bash
 cd backend
@@ -39,13 +54,27 @@ cd backend && uvicorn api:app --reload --port 8000
 cd frontend && npm install && npm run dev   # http://localhost:5173
 ```
 
-## Status (29 noyabr 2026)
+## Production-a yerləşdirmə: `ALLOW_LIVE`
+
+`POST /qr/check` və `POST /qr/decode` `live=true` ilə yönləndirmə zəncirini izləyə və domen yaşını yoxlaya bilər — yəni server istifadəçinin verdiyi URL-lərə şəbəkə sorğusu göndərir. **İctimai deployment-larda `ALLOW_LIVE=0` məcburidir.** Əks halda açıq endpoint SSRF hücum səthinə çevrilir: hücumçu daxili IP-lərə, metadata servisə (`169.254.169.254`) və ya intranet ünvanlarına sorğu göndərə bilər. Backend-də SSRF qoruyucusu (private IP bloklanması) var, lakin canlı rejimi ümumiyyətlə söndürmək ən təhlükəsiz seçimdir:
+
+```bash
+ALLOW_LIVE=0 uvicorn api:app --port 8000
+```
+
+## Giriş formatı
+
+1. `aws iam get-account-authorization-details > iam.json`
+2. İstəyə görə: `aws lambda list-functions`-un `Functions` siyahısı `LambdaFunctions` açarı ilə eyni fayla əlavə olunur (funksiya və rolun əlaqəsi üçün).
+
+## Status (14 dekabr 2026)
 
 - [x] Repo strukturu, IAM parser, hücum qrafı
-- [x] 9 qayda (Lambda kodu dəyişmə, PassRole+Lambda, 7 IAM icazə qaydası)
+- [x] 10 qayda: 2 Lambda qaydası, `PASSROLE-LAMBDA`, 7 IAM icazə qaydası
 - [x] Düzəliş generatoru, düzəlişdən sonra yenidən yoxlama, risk balı
-- [x] Sintetik ssenarilər A, B, C (20 test keçir)
-- [x] FastAPI (`/analyze`, `/verify`, `/samples`), testlər `tests/test_api.py`
-- [x] Frontend (Stitch dizaynı əsasında): yükləmə, analiz paneli, hücum təkrarı, düzəliş nəticəsi, nəticələr cədvəli (`GET /results`), QR-Guard səhifəsi. Brauzerdə yoxlanmalıdır
-- [x] QR-Guard: link analizi (`POST /qr/check`), QR şəkli oxuma (`POST /qr/decode`, opencv), 40 linklik sintetik test seti, testlər `tests/test_qrguard.py`. Real kamera şəkli və brauzerdə yoxlanmalıdır
-- [ ] Real IAM ixracı ilə yoxlama, nəticə cədvəli, sənədlər, demo
+- [x] Sintetik ssenarilər A, B, C (68 test keçir)
+- [x] FastAPI (`/analyze`, `/verify`, `/samples`, `/results`, `/qr/check`, `/qr/decode`), testlər `tests/test_api.py`
+- [x] Frontend (Stitch dizaynı əsasında): yükləmə, analiz paneli, hücum təkrarı, düzəliş nəticəsi, nəticələr cədvəli, QR-Guard səhifəsi — brauzerdə yoxlanıb
+- [x] QR-Guard: link analizi, QR şəkli oxuma (opencv), 40 linklik sintetik test seti (20/20 benign, 20/20 suspicious), testlər `tests/test_qrguard.py`
+- [x] Sənədlər: demo ssenarisi, nəticələr cədvəli, layihə sənədi (DOCX), prezentasiya (PPTX)
+- [ ] Real IAM ixracı ilə yoxlama, demo video (ssenari hazır: `docs/VIDEO_STORYBOARD.md`)

@@ -80,13 +80,14 @@ Key semantics (keep consistent):
 
 ## 8. Status and next tasks
 
-Done: parser, graph, 9 rules, fixes and verification, risk score, scenarios A/B/C, FastAPI, frontend, QR-Guard (analysis + QR image decode), tests. See README status for the exact list.
+Done: parser, graph, 10 rules (incl. LAMBDA-CONFIG-UPDATE), fixes and verification, risk score + note, scenarios A/B/C, FastAPI, frontend (browser-verified), QR-Guard (analysis + QR image decode), tests (68 passing), Phase A hardening, Phase B docs (README, docs/DEMO_SCRIPT.md, docs/RESULTS.md, docs/CloudPath_Project_Document.docx, docs/CloudPath_Presentation.pptx via docs/build_documents.py, docs/VIDEO_STORYBOARD.md). See README status for the exact list.
 
 Next, in order:
 1. DONE: `backend/api.py` (FastAPI) with /analyze, /verify, /samples, /results, /qr/check, /qr/decode.
-2. DONE, verify in a browser: Frontend (React + Cytoscape.js): upload, graph with highlighted paths, finding cards (story, policy, fix), **Fix** button, before/after score, attack-replay animation. This is the demo's centre, build it first.
+2. DONE, verified in a browser: Frontend (React + Cytoscape.js): upload, graph with highlighted paths, finding cards (story, policy, fix), **Fix** button, before/after score, attack-replay animation.
 3. DONE except real-camera testing: QR-Guard (minimal): QR decode (opencv/pyzbar), URL checks without opening the page, brand-impersonation (Levenshtein + brand list incl. AWS/Microsoft/Google/Okta and local banks/services), Azerbaijani explanation, test set of about 20 benign + 20 suspicious links (text only).
-4. More rules if time allows: IMDSv1 exposure, public S3, secrets in Lambda environment, CloudTrail tampering.
-5. Real IAM export test (with the owner's consent), results table, DOCX project document (official template from the contest site), demo video, slides.
+4. Phase C (roadmap): multi-step sts:AssumeRole chain rule — groundwork exists in parser/graph (`can_assume`, `is_effective_admin`) and an unregistered draft `rules/assume_chain.py`; NOT part of Phase A/B and not enabled.
+5. Record the demo video manually following docs/VIDEO_STORYBOARD.md.
+6. Real IAM export test (with the owner's consent), official DOCX template if required by the contest.
 
 Deadline logic: by 7 Dec the attack replay + verified fix must work in the UI; otherwise shift time to the QR-Guard demo.

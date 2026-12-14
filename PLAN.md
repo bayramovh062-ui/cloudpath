@@ -12,15 +12,20 @@ Bazarda oxşar alətlər var (Prowler, PMapper, Cloudsplaining, cloud-audit və 
 4. Offline və təhlükəsiz: yalnız ixrac edilmiş JSON, canlı açar yoxdur.
 5. Azərbaycan dilində, texniki olmayan adama başa düşülən izah.
 
-## Vəziyyət (HAZIR)
+## Vəziyyət (14 dekabr 2026)
 
 - [x] Struktur, README, .gitignore, pytest
-- [x] IAM parser (user/group/role, inline + managed, trust, Lambda–rol əlaqəsi)
+- [x] IAM parser (user/group/role, inline + managed, trust, Lambda–rol əlaqəsi; NotAction/NotResource dəstəyi)
 - [x] Hücum qrafı (networkx)
-- [x] 9 qayda: LAMBDA-CODE-UPDATE, PASSROLE-LAMBDA, 7 data-driven IAM qaydası (`rules/permission_rules.py`)
-- [x] Düzəliş generatoru (açıq Deny siyasəti), düzəlişi tətbiq edib yenidən yoxlama (`fixes.verify`), risk balı
-- [x] Sintetik ssenarilər A, B, C və 20 test
+- [x] 10 qayda: LAMBDA-CODE-UPDATE, LAMBDA-CONFIG-UPDATE, PASSROLE-LAMBDA, 7 data-driven IAM qaydası (`rules/permission_rules.py`)
+- [x] Düzəliş generatoru (açıq Deny siyasəti), düzəlişi tətbiq edib yenidən yoxlama (`fixes.verify`), risk balı + `risk_score_note`
+- [x] Sintetik ssenarilər A, B, C və 68 test
 - [x] CLI: `python -m cloudpath.analyze <json> [--verify]`
+- [x] FastAPI: `/analyze`, `/verify`, `/samples`, `/results`, `/qr/check`, `/qr/decode`; CORS, `ALLOW_LIVE`
+- [x] Frontend (React + Cytoscape.js): JSON yüklə, qraf, tapıntı kartları, "Düzəlt", əvvəl/sonra, hücum təkrarı animasiyası — brauzerdə yoxlanıb
+- [x] QR-Guard: QR oxuma, link çıxarma, açmadan yoxlama, Azərbaycan dilində izah, 40 linklik test seti
+- [x] Sənədlər: `docs/DEMO_SCRIPT.md`, `docs/RESULTS.md`, `docs/CloudPath_Project_Document.docx`, `docs/CloudPath_Presentation.pptx` (generator: `docs/build_documents.py`), `docs/VIDEO_STORYBOARD.md`
+- [ ] Demo video (manual yazı, storyboard hazır), real IAM ixracı ilə yoxlama, rəsmi DOCX şablonu
 
 ## Qalan iş və cədvəl
 
