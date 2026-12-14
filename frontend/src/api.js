@@ -1,4 +1,9 @@
-export const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
+// VITE_API_URL (if set in Vercel) wins; otherwise production build uses the
+// Render backend and local dev (`npm run dev`) uses localhost:8000.
+const RENDER_API = "https://cloudpath-y2jj.onrender.com";
+export const API = (
+  import.meta.env.VITE_API_URL || (import.meta.env.PROD ? RENDER_API : "http://localhost:8000")
+).replace(/\/+$/, "");
 
 // Send a file as the raw request body (used for QR images).
 export async function callBinary(path, file) {
