@@ -169,6 +169,37 @@ class LambdaFunction:
     name: str
     arn: str
     role_arn: str
+    # Environment variable NAMES only. Values are secrets: they are never read,
+    # stored or serialized (rules/lambda_env_secrets.py classifies the names).
+    env_vars: list[str] = field(default_factory=list)
+
+
+@dataclass
+class Bucket:
+    """S3 bucket evidence from the export's `Buckets` list.
+
+    `public_access_block` is the PublicAccessBlockConfiguration object when the
+    export carries it, `policy` the bucket policy document when present. Both
+    stay None when the export does not include them — rules must stay silent
+    rather than guess.
+    """
+
+    name: str
+    arn: str
+    public_access_block: dict | None = None
+    policy: dict | None = None
+
+
+@dataclass
+class Instance:
+    """EC2 instance evidence from `describe-instances` (`Reservations`).
+
+    `http_tokens` is MetadataOptions.HttpTokens ("optional" | "required");
+    None means the export did not say, and rules must stay silent.
+    """
+
+    id: str
+    http_tokens: str | None = None
 
 
 @dataclass
@@ -176,6 +207,8 @@ class Account:
     users: dict[str, Principal] = field(default_factory=dict)
     roles: dict[str, Principal] = field(default_factory=dict)
     functions: list[LambdaFunction] = field(default_factory=list)
+    buckets: list[Bucket] = field(default_factory=list)
+    instances: list[Instance] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
     def principal_by_arn(self, arn: str) -> Principal | None:
@@ -317,9 +350,44 @@ def build_account(data: dict) -> Account:
         )
 
     for fn in data.get("LambdaFunctions", data.get("Functions", [])):
+        variables = ((fn.get("Environment") or {}).get("Variables")) or {}
         account.functions.append(
-            LambdaFunction(fn["FunctionName"], fn["FunctionArn"], fn.get("Role", ""))
+            LambdaFunction(
+                fn["FunctionName"],
+                fn["FunctionArn"],
+                fn.get("Role", ""),
+                sorted(variables.keys()),
+            )
         )
+
+    for bucket in data.get("Buckets", []) or []:
+        name = bucket.get("Name")
+        if not name:
+            continue
+        policy = bucket.get("Policy")
+        if isinstance(policy, str):
+            try:
+                policy = json.loads(policy)
+            except ValueError:
+                policy = None
+        account.buckets.append(
+            Bucket(
+                name=name,
+                arn=bucket.get("Arn") or f"arn:aws:s3:::{name}",
+                public_access_block=bucket.get("PublicAccessBlockConfiguration"),
+                policy=policy if isinstance(policy, dict) else None,
+            )
+        )
+
+    for reservation in data.get("Reservations", []) or []:
+        for instance in reservation.get("Instances", []) or []:
+            instance_id = instance.get("InstanceId")
+            if not instance_id:
+                continue
+            metadata = instance.get("MetadataOptions") or {}
+            account.instances.append(
+                Instance(id=instance_id, http_tokens=metadata.get("HttpTokens"))
+            )
 
     return account
 

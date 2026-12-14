@@ -85,7 +85,12 @@ export default function Dashboard() {
             <article key={f.id} className={`bg-surface-panel border border-border border-l-4 ${sev.border} rounded p-gutter-md flex flex-col gap-gutter-sm`}>
               <header className="flex items-center justify-between gap-gutter-sm">
                 <span className={`inline-flex px-2 py-0.5 rounded-sm font-label text-label-sm ${sev.badge}`}>{sev.label}</span>
-                <code className="font-mono text-mono-sm text-text-secondary">{f.rule_id}</code>
+                <span className="flex items-center gap-gutter-xs">
+                  {f.manual_remediation && (
+                    <span className="inline-flex px-2 py-0.5 rounded-sm font-label text-label-sm bg-warning-surface text-on-warning-surface">Manual remediation</span>
+                  )}
+                  <code className="font-mono text-mono-sm text-text-secondary">{f.rule_id}</code>
+                </span>
               </header>
               <h2 className="font-title text-title-md text-on-surface-panel">{f.title}</h2>
               <p className="font-body text-body-md text-text-secondary">{f.story}</p>
@@ -97,12 +102,18 @@ export default function Dashboard() {
                   <Icon name="play_arrow" size={16} />Hücumu təkrar göstər
                 </Btn>
               </div>
-              <details className="pt-gutter-xs border-t border-border">
-                <summary className="cursor-pointer font-label text-label-sm text-on-surface-panel hover:text-accent-blue select-none py-gutter-xs">
-                  Guardrail siyasəti
-                </summary>
-                <Policy doc={f.policy} />
-              </details>
+              {f.policy ? (
+                <details className="pt-gutter-xs border-t border-border">
+                  <summary className="cursor-pointer font-label text-label-sm text-on-surface-panel hover:text-accent-blue select-none py-gutter-xs">
+                    Guardrail siyasəti
+                  </summary>
+                  <Policy doc={f.policy} />
+                </details>
+              ) : (
+                <p className="pt-gutter-xs border-t border-border font-label text-label-sm text-text-secondary">
+                  Manual remediation: avtomatik Deny ilə bağlanmır, konfiqurasiya dəyişilməlidir.
+                </p>
+              )}
             </article>
           );
         })}

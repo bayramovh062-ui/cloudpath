@@ -50,6 +50,15 @@ def test_results_reads_expectations_from_fixture_metadata():
         "scenario_c_clean",
         "scenario_d_assume_chain",
         "scenario_e_assume_no_permission",
+        "scenario_f_passrole_ec2",
+        "scenario_g_passrole_ec2_no_trust",
+        "scenario_h_cloudtrail_evasion",
+        "scenario_i_cloudtrail_denied",
+        "scenario_j_lambda_env_secrets",
+        "scenario_k_lambda_env_clean",
+        "scenario_l_s3_public",
+        "scenario_n_imdsv1",
+        "scenario_o_imdsv1_required",
     }
     # Same numbers the old hard-coded table produced.
     assert rows["scenario_a_lambda_privesc"]["paths"] == 1
@@ -57,6 +66,11 @@ def test_results_reads_expectations_from_fixture_metadata():
     assert rows["scenario_c_clean"]["paths"] == 0
     assert rows["scenario_d_assume_chain"]["paths"] == 2
     assert rows["scenario_e_assume_no_permission"]["paths"] == 1
+    assert rows["scenario_f_passrole_ec2"]["paths"] == 1
+    assert rows["scenario_h_cloudtrail_evasion"]["paths"] == 2
+    assert rows["scenario_j_lambda_env_secrets"]["paths"] == 1
+    assert rows["scenario_l_s3_public"]["paths"] == 2
+    assert rows["scenario_n_imdsv1"]["paths"] == 1
     assert all(r["false_positives"] == 0 and r["missed"] == 0 for r in rows.values())
 
 

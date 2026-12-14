@@ -23,7 +23,12 @@ class Finding:
     evidence: dict = field(default_factory=dict)
     # Machine-readable guardrail: {"kind": "user"|"role", "name": str,
     # "deny_actions": [str], "resources": [str]}. Used by fixes.py.
+    # Empty dict = manual remediation: no automatic Deny policy is generated.
     fix: dict = field(default_factory=dict)
+    # True when the finding describes a path to administrator (or IAM control).
+    # False for monitoring-evasion / exposure findings that cannot escalate;
+    # assume_chain must not treat their principals as one-step escalators.
+    reaches_admin: bool = True
 
 
 def grant_sources(principal: Principal, action: str, resource: str | None = None) -> list[str]:

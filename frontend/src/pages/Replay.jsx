@@ -7,7 +7,8 @@ import { Btn, ErrorBox, Icon, Policy, SEV } from "../components/ui.jsx";
 const STEP_LABEL = {
   can_update_code: "Kod yenilənməsi", runs_as: "Rol icrası", is_admin: "Admin ələ keçirmə",
   has_permission: "İcazənin istifadəsi", passes_role: "Rolun ötürülməsi", escalates: "Yüksəlmə",
-  can_assume: "Rolun götürülməsi",
+  can_assume: "Rolun götürülməsi", disables_monitoring: "Monitorinqin pozulması",
+  has_secret_env: "Həssas mühit dəyişəni", public_access: "İctimai giriş", imdsv1_enabled: "IMDSv1 aktivdir",
 };
 
 /** Lay the finding's own path out left to right: x by depth, y by order within a depth. */
@@ -122,14 +123,27 @@ export default function Replay() {
         </header>
         <h2 className="font-title text-title-md text-on-surface-panel">{finding.title}</h2>
         <p className="font-body text-body-md text-text-secondary">{finding.story}</p>
-        <div className="flex flex-col gap-gutter-xs">
-          <span className="font-label text-label-sm text-on-surface-panel">Bu yolu bağlayan guardrail siyasəti</span>
-          <Policy doc={finding.policy} />
-        </div>
+        {finding.manual_remediation ? (
+          <div className="flex flex-col gap-gutter-xs">
+            <span className="font-label text-label-sm text-on-surface-panel">Manual remediation</span>
+            <p className="font-body text-body-md text-text-secondary">
+              Bu tapıntı avtomatik Deny siyasəti ilə bağlanmır — əsas konfiqurasiya
+              dəyişilməli və yenidən analiz edilməlidir. Düzəlişdən sonra bu tapıntı
+              yalnız konfiqurasiya həqiqətən dəyişəndə yox olur.
+            </p>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-gutter-xs">
+            <span className="font-label text-label-sm text-on-surface-panel">Bu yolu bağlayan guardrail siyasəti</span>
+            <Policy doc={finding.policy} />
+          </div>
+        )}
         <ErrorBox>{error}</ErrorBox>
-        <Btn variant="success" className="w-full" disabled={busy} onClick={remediate}>
-          <Icon name="verified_user" />Düzəlt və yenidən yoxla
-        </Btn>
+        {!finding.manual_remediation && (
+          <Btn variant="success" className="w-full" disabled={busy} onClick={remediate}>
+            <Icon name="verified_user" />Düzəlt və yenidən yoxla
+          </Btn>
+        )}
       </aside>
     </main>
   );

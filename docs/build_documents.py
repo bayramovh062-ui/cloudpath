@@ -4,7 +4,7 @@ Requires: python-docx, python-pptx, pillow  (pip install python-docx python-pptx
 
 Run from the repo root:  python docs/build_documents.py
 All content describes the actual implementation; numbers come from the real
-rule/test counts (11 rules, 109 tests) and the /results fixtures.
+rule/test counts (16 rules, 132 tests) and the /results fixtures.
 """
 from pathlib import Path
 
@@ -46,6 +46,11 @@ RULES = [
     ("LAMBDA-CONFIG-UPDATE", "Lambda konfiqurasiyasını (layer/handler/env) dəyişərək admin hüququ", "critical"),
     ("PASSROLE-LAMBDA", "iam:PassRole + Lambda ilə admin rolu icrası", "critical"),
     ("ASSUME-ROLE-CHAIN", "sts:AssumeRole zənciri ilə admin hüququ", "critical"),
+    ("PASSROLE-EC2", "iam:PassRole + ec2:RunInstances (EC2 trust)", "critical"),
+    ("CLOUDTRAIL-EVASION", "cloudtrail:StopLogging/DeleteTrail", "high"),
+    ("LAMBDA-ENV-SECRETS", "Lambda env-də potensial sirrlər (manual)", "high"),
+    ("S3-PUBLIC-BUCKET", "İctimai S3 bucket (manual)", "high"),
+    ("EC2-IMDSV1", "IMDSv1 aktiv instans (manual)", "high"),
     ("IAM-PUT-USER-POLICY", "iam:PutUserPolicy ilə özünə admin siyasəti", "critical"),
     ("IAM-ATTACH-USER-POLICY", "iam:AttachUserPolicy ilə AdministratorAccess qoşmaq", "critical"),
     ("IAM-ATTACH-ROLE-POLICY", "iam:AttachRolePolicy + sts:AssumeRole", "critical"),
@@ -234,7 +239,7 @@ def build_docx(arch_png):
     h1(doc, "4. Təklif olunan həll")
     p(doc, "CloudPath iki qatı bir hekayədə birləşdirir:")
     bullet(doc, "QR-Guard: linki açmadan yoxlayır — yönləndirmə zənciri, domen yaşı, brend təqlidi, daxili IP-yə yönləndirmə (SSRF qoruması).")
-    bullet(doc, "CloudPath: IAM ixracını oxuyur → hücum qrafı qurur → 11 qayda ilə yol tapır → tapıntı kartları + hazır Deny siyasəti → «Düzəlt» düyməsi → yenidən analiz → risk balı əvvəl/sonra.")
+    bullet(doc, "CloudPath: IAM ixracını oxuyur → hücum qrafı qurur → 16 qayda ilə yol tapır → tapıntı kartları + hazır Deny siyasəti → «Düzəlt» düyməsi → yenidən analiz → risk balı əvvəl/sonra.")
     p(doc, "İnteraktiv hücum təkrarı (replay) animasiyası hücum yolunu addım-addım göstərir — demo mərkəzidir.")
 
     # 5. Sistem arxitekturası
@@ -252,7 +257,7 @@ def build_docx(arch_png):
           [
               ["parser.py", "IAM ixrac JSON-unu Account modelinə çevirir; Principal.can(action, resource) icazə sorğusu; NotAction/NotResource/iam:* nümunələri"],
               ["graph.py", "networkx DiGraph: principal → Lambda (can_update_code) → icra rolu (runs_as)"],
-              ["rules/", "11 qayda: 2 Lambda, PASSROLE-LAMBDA, ASSUME-ROLE-CHAIN, 7 data-driven IAM qaydası"],
+              ["rules/", "16 qayda: Lambda, PassRole (Lambda/EC2), CloudTrail, env-secret/S3/IMDSv1 (manual), AssumeRole, 7 IAM"],
               ["analyze.py", "Bütün qaydaları işlədib tapıntıları qaytarır; CLI: python -m cloudpath.analyze"],
               ["fixes.py", "Guardrail Deny siyasəti yaradır, nüsxəyə tətbiq edir, verify() ilə yenidən analiz"],
               ["scoring.py", "Risk balı (kritik=10, yüksək=5, orta=2) və risk_score_note"],
@@ -276,7 +281,7 @@ def build_docx(arch_png):
               ["Backend", "Python 3.12, FastAPI, uvicorn, networkx, pydantic"],
               ["Frontend", "React 18, Vite 5, Tailwind CSS, Cytoscape.js, react-router-dom"],
               ["QR-Guard", "Python (urllib, Levenshtein-distance brend müqayisəsi), OpenCV/pyzbar (şəkil decode)"],
-              ["Test", "pytest (109 test), FastAPI TestClient"],
+              ["Test", "pytest (132 test), FastAPI TestClient"],
               ["Sənədlər", "python-docx, python-pptx, Pillow (docs/build_documents.py)"],
           ])
 
@@ -290,18 +295,24 @@ def build_docx(arch_png):
 
     # 8. İmtiyaz yüksəlişi aşkarlanması
     h1(doc, "8. İmtiyaz yüksəlişi aşkarlanması")
-    p(doc, "11 qayda iki qrupda:")
+    p(doc, "16 qayda üç qrupda:")
     h2(doc, "8.1. Lambda zəncirləri")
     bullet(doc, "LAMBDA-CODE-UPDATE: qeyri-admin principal admin-roletli Lambda-nın kodunu (və ya konfiqurasiyasını) dəyişə bilir — 2026 Sysdig hücumundakı yol.")
     bullet(doc, "LAMBDA-CONFIG-UPDATE: yalnız konfiqurasiya (layer, handler, mühit dəyişəni) — zərərli layer əlavə etmək kodu dəyişmədən icra etməyə kifayət edir.")
     bullet(doc, "PASSROLE-LAMBDA: iam:PassRole + lambda icazəsi + Lambda-ya etibar edən admin rol.")
+    bullet(doc, "PASSROLE-EC2: iam:PassRole + ec2:RunInstances — yalnız etibar siyasəti ec2.amazonaws.com olan admin rollar üçün; instans profili ilə rolun açarları ələ keçirilir.")
+    bullet(doc, "CLOUDTRAIL-EVASION: cloudtrail:StopLogging / DeleteTrail — monitorinq pozuntusu riski; reaches_admin=False olduğuna görə admin yüksəlməsi sayılmır və AssumeRole zəncirlərinə qatılmır.")
     bullet(doc, "ASSUME-ROLE-CHAIN: çoxaddımlı sts:AssumeRole zəncirləri — istifadəçi deploy rolunu götürür, rol Lambda-nı dəyişir, funksiya admin rolu ilə işləyir. Hər addım üçün həm trust, həm də çağıranın öz sts:AssumeRole icazəsi tələb olunur.")
-    h2(doc, "8.2. IAM icazə qaydaları (data-driven)")
+    h2(doc, "8.2. Manual remediation qaydaları (Deny ilə bağlanmır)")
+    bullet(doc, "LAMBDA-ENV-SECRETS: Lambda Functions[].Environment.Variables — yalnız DƏYİŞƏN ADLARI yoxlanılır (qiymətlər heç vaxt oxunmur/saxlanılmır/göstərilmir); adlar PASSWORD/TOKEN/SECRET/KEY tipli marker daşıyırsa tapıntı. Dəyəri silmək Lambda konfiqurasiyasını tələb edir — guardrail yaradılmır, verify() tapıntını bağlaya bilmir.")
+    bullet(doc, "S3-PUBLIC-BUCKET: Buckets[] evidence — PublicAccessBlockConfiguration bayraqları və ya ictimai principal-a Allow verən bucket Policy. Məlumat yoxdursa susur; bucket config dəyişməlidir, Deny ilə bağlanmır.")
+    bullet(doc, "EC2-IMDSV1: Reservations[].Instances[].MetadataOptions.HttpTokens=optional. required və ya sahə yoxdursa susur. IMDSv2-yə keçid instans config dəyişikliyidir — manual.")
+    h2(doc, "8.3. IAM icazə qaydaları (data-driven)")
     p(doc, "Hər Spec: qeyri-admin principal müvafiq əməliyyat(lar)a '*' resursda sahibdirsə və "
          "hesabın qalan hissəsi buna imkan verirsə (məs. başqa admin istifadəçi var), tapıntı yaranır:")
     sev_az = {"critical": "Kritik", "high": "Yüksək", "medium": "Orta"}
     table(doc, ["Qayda ID", "Səviyyə", "Mekanizm"],
-          [[r, sev_az[sv], mech] for r, mech, sv in RULES[3:]])
+          [[r, sev_az[sv], mech] for r, mech, sv in RULES[-7:]])
 
     # 9. Hücum qrafı
     h1(doc, "9. Hücum qrafı və vizuallaşdırma")
@@ -340,7 +351,7 @@ def build_docx(arch_png):
 
     # 14. Testlər və nəticələr
     h1(doc, "14. Testlər və nəticələr")
-    p(doc, "pytest: 109/109 keçir. /results endpoint-i sintetik ssenarilər üzrə "
+    p(doc, "pytest: 132/132 keçir. /results endpoint-i sintetik ssenarilər üzrə "
          "canlı ölçmə verir:")
     table(doc,
           ["Ssenari", "Tapılan yol", "Risk əvvəl", "Risk sonra", "Yol bağlandı?"],
@@ -377,8 +388,8 @@ def build_docx(arch_png):
     # 17. Gələcək təkmilləşdirmələr
     h1(doc, "17. Gələcək təkmilləşdirmələr")
     bullet(doc, "Real IAM ixracı ilə canlı yoxlama (sahibinin razılığı ilə).")
-    bullet(doc, "sts:AssumeRole çoxaddımlı zəncir analizi (infrastruktur hazırdır, qayda hələ aktiv deyil).")
-    bullet(doc, "Əlavə qaydalar: IMDSv1, public S3, Lambda env-də secret-lər, CloudTrail manipulyasiyası.")
+    bullet(doc, "CloudSplaining/PMapper ilə real hesab üzərində müqayisə (hazırda yalnız sintetik fixture-lərlə aparılıb).")
+    bullet(doc, "AWS Organizations SCP, permission boundary və resurs əsaslı siyasətlərin dəqiq modelləşdirilməsi.")
     bullet(doc, "Demo video və rəsmi DOCX şablonu.")
 
     # 18. Yekun
@@ -505,7 +516,7 @@ def build_pptx(arch_png):
         ("QR-Guard (1-ci qat):", 0),
         ("QR linkini səhifəni açmadan yoxlayır: yönləndirmə, domen yaşı, brend təqlidi, SSRF qoruması", 1),
         ("CloudPath (2-ci qat):", 0),
-        ("IAM ixracı → hücum qrafı → 11 qayda → tapıntılar + hazır Deny siyasəti → 'Düzəlt' → yenidən analiz → risk balı əvvəl/sonra", 1),
+        ("IAM ixracı → hücum qrafı → 16 qayda → tapıntılar + hazır Deny / manual remediation → 'Düzəlt' → yenidən analiz → risk balı əvvəl/sonra", 1),
         ("Replay: hücum yolunun addım-addım animasiyası", 0),
     ])
 
@@ -518,14 +529,14 @@ def build_pptx(arch_png):
     add_bullets(s, [
         "parser.py — get-account-authorization-details → Account modeli; can(action, resource)",
         "graph.py — networkx: principal → Lambda → icra rolu",
-        "rules/ — 11 qayda; analyze.py — icra; scoring.py — risk balı",
+        "rules/ — 16 qayda; analyze.py — icra; scoring.py — risk balı",
         "fixes.py — Deny guardrail + verify() (yenidən analiz)",
         "viewmodel.py — tapıntı + replay addımları + qraf JSON-u",
         "api.py — FastAPI: /analyze /verify /samples /results /qr/check /qr/decode",
     ])
 
     # 7. Qaydalar cədvəli
-    s = slide_base(prs, "İmtiyaz yüksəlişi qaydaları", "11 qayda — 2 Lambda + PassRole + AssumeRole + 7 IAM")
+    s = slide_base(prs, "İmtiyaz yüksəlişi qaydaları", "16 qayda — Lambda, PassRole, CloudTrail, AssumeRole, manual remediation, 7 IAM")
     rows = [[r, {"critical": "Kritik", "high": "Yüksək"}[sv]] for r, _, sv in RULES]
     add_table_slide(s, ["Qayda", "Səviyyə"], rows, height=5.0, size=13)
 
@@ -561,7 +572,7 @@ def build_pptx(arch_png):
     # 11. Risk scoring
     s = slide_base(prs, "Risk balı", "kritik=10, yüksək=5, orta=2")
     add_bullets(s, [
-        "Bal yalnız alətin 11 qaydasının gördüyü yolları sayır",
+        "Bal yalnız alətin 16 qaydasının gördüyü yolları sayır",
         "API 'rules_checked' və 'risk_score_note' qaytarır",
         "UI-da balın altında göstərilir: 'bal 0 = yalnız bu qaydalara görə yol yoxdur'",
         "Dürüstlük: tam AWS simulatoru deyil, permission boundary/SCP qiymətləndirilmir",
@@ -592,7 +603,7 @@ def build_pptx(arch_png):
     tb = s.shapes.add_textbox(Inches(0.6), Inches(4.6), Inches(12.2), Inches(2.2))
     tf = tb.text_frame; tf.word_wrap = True
     for i, txt in enumerate([
-        "• pytest: 109/109 keçir",
+        "• pytest: 132/132 keçir",
         "• /results endpoint-i hər sorğuda canlı verify() hesablayır",
         "• B ssenarisində düzgün scope-lu istifadəçilər yanlış müsbət vermir",
     ]):

@@ -1,0 +1,36 @@
+{
+  "_meta": {
+    "synthetic": true,
+    "scenario": "O",
+    "description": "Negative case for EC2-IMDSV1: instances enforce IMDSv2 (HttpTokens=required) or carry no MetadataOptions at all — neither may produce a finding. No real accounts, keys or data.",
+    "expected_findings": [],
+    "expected_clean": [
+      "i-0bbb222: HttpTokens=required",
+      "i-0ccc333: MetadataOptions yoxdur"
+    ]
+  },
+  "UserDetailList": [],
+  "GroupDetailList": [],
+  "RoleDetailList": [],
+  "Policies": [],
+  "Reservations": [
+    {
+      "Instances": [
+        {
+          "InstanceId": "i-0bbb222",
+          "InstanceType": "t3.micro",
+          "MetadataOptions": { "HttpTokens": "required", "HttpEndpoint": "enabled" }
+        },
+        {
+          "InstanceId": "i-0ccc333",
+          "InstanceType": "t3.micro"
+        },
+        {
+          "InstanceId": "i-0ddd444",
+          "InstanceType": "t3.micro",
+          "MetadataOptions": { "HttpTokens": null }
+        }
+      ]
+    }
+  ]
+}

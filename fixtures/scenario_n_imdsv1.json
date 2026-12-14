@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "synthetic": true,
+    "scenario": "N",
+    "description": "Synthetic account with EC2 instances from describe-instances: one permits IMDSv1 (HttpTokens=optional, must be reported), one enforces IMDSv2 (required), and one lacks MetadataOptions entirely (must stay silent). Manual remediation. No real accounts, keys or data.",
+    "expected_findings": [
+      "i-0aaa111: EC2-IMDSV1"
+    ],
+    "expected_total": 1,
+    "expected_clean": [
+      "i-0bbb222: HttpTokens=required",
+      "i-0ccc333: HttpTokens sahəsi yoxdur"
+    ]
+  },
+  "UserDetailList": [],
+  "GroupDetailList": [],
+  "RoleDetailList": [],
+  "Policies": [],
+  "Reservations": [
+    {
+      "Instances": [
+        {
+          "InstanceId": "i-0aaa111",
+          "InstanceType": "t3.micro",
+          "MetadataOptions": { "HttpTokens": "optional", "HttpEndpoint": "enabled" }
+        },
+        {
+          "InstanceId": "i-0bbb222",
+          "InstanceType": "t3.micro",
+          "MetadataOptions": { "HttpTokens": "required", "HttpEndpoint": "enabled" }
+        },
+        {
+          "InstanceId": "i-0ccc333",
+          "InstanceType": "t3.micro"
+        }
+      ]
+    }
+  ]
+}

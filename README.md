@@ -27,13 +27,13 @@ CloudPath tam AWS IAM avtorizasiya simulatoru **deyil** və hər mümkün imtiya
 - **Resurs əsaslı siyasətlər** (S3 bucket policy, KMS key policy, Lambda resource policy və s.) dəqiq qiymətləndirilmir — yalnız identity-based siyasətlər oxunur.
 - **IAM Condition** qiymətləndirməsi dəqiq deyil: `Condition` olan Allow **xərçəng kimi sayılır** (müdafiəçi üçün ən pis hal), Condition olan Deny isə nəzərə alınmır.
 - **Cross-account** icazə modelləri modellaşdırılmır: yalnız eyni hesab daxilindəki principal-lar arasındakı keçidlər analiz olunur.
-- Risk balı 0 = yalnız alətin öz 11 qaydasına görə yol tapılmadı; hesabın təhlükəsiz olduğu demək deyil.
+- Risk balı 0 = yalnız alətin öz 16 qaydasına görə yol tapılmadı; hesabın təhlükəsiz olduğu demək deyil.
 
 ## Analiz necə işləyir
 
 1. **Parser** (`cloudpath/parser.py`): `aws iam get-account-authorization-details` çıxışını oxuyur — istifadəçilər, rollar, inline və managed siyasətlər, Lambda funksiyası–icra rolu əlaqəsi. Hər principal üçün `can(action, resource)` sorğusu cavablandırılır; `NotAction`, `NotResource`, `iam:*` və `arn:aws:iam::*:user/*` kimi nümunələr AWS semantikasına uyğun şərh olunur.
 2. **Hücum qrafı** (`cloudpath/graph.py`): principal → Lambda funksiyası (`can_update_code`) → icra rolu (`runs_as`) istiqamətində şəbəkə qurulur.
-3. **Qaydalar** (`cloudpath/rules/`): 11 qayda — 2 Lambda qaydası (`LAMBDA-CODE-UPDATE`, `LAMBDA-CONFIG-UPDATE`), `PASSROLE-LAMBDA`, `ASSUME-ROLE-CHAIN` (çoxaddımlı rol götürmə zəncirləri) və 7 data-driven IAM icazə qaydası.
+3. **Qaydalar** (`cloudpath/rules/`): 16 qayda — 2 Lambda qaydası (`LAMBDA-CODE-UPDATE`, `LAMBDA-CONFIG-UPDATE`), `PASSROLE-LAMBDA`, `PASSROLE-EC2` (PassRole+RunInstances, yalnız EC2-yə etibar edən rollar), `CLOUDTRAIL-EVASION` (StopLogging/DeleteTrail — monitorinq pozuntusu, admin yüksəlməsi deyil), `LAMBDA-ENV-SECRETS`, `S3-PUBLIC-BUCKET`, `EC2-IMDSV1` (son üçü **manual remediation**: avtomatik Deny ilə bağlanmır), `ASSUME-ROLE-CHAIN` (çoxaddımlı rol götürmə zəncirləri) və 7 data-driven IAM icazə qaydası.
 4. **Tapıntılar**: hər biri Azərbaycan dilində hekayə, tövsiyə, sübut (`evidence`) və maşın üçün düzəliş təsviri (`fix`) daşıyır.
 5. **Risk balı** (`cloudpath/scoring.py`): kritik = 10, yüksək = 5, orta = 2. Bal yalnız tapılan yolları sayır.
 6. **Düzəliş və yoxlama** (`cloudpath/fixes.py`): hər tapıntı üçün `cloudpath-guardrail` adlı açıq Deny inline siyasəti yaradılır, yaddaşdakı nüsxəyə tətbiq olunur və **eyni analiz yenidən işlədilir** — yolun bağlandığı və balın düşdüyü sübut olunur.
@@ -73,9 +73,9 @@ ALLOW_LIVE=1 uvicorn api:app --port 8000
 ## Status (14 dekabr 2026)
 
 - [x] Repo strukturu, IAM parser, hücum qrafı
-- [x] 11 qayda: 2 Lambda qaydası, `PASSROLE-LAMBDA`, `ASSUME-ROLE-CHAIN`, 7 IAM icazə qaydası
+- [x] 16 qayda: Lambda (2), `PASSROLE-LAMBDA`, `PASSROLE-EC2`, `CLOUDTRAIL-EVASION`, `LAMBDA-ENV-SECRETS`, `S3-PUBLIC-BUCKET`, `EC2-IMDSV1`, `ASSUME-ROLE-CHAIN`, 7 IAM icazə qaydası
 - [x] Düzəliş generatoru, düzəlişdən sonra yenidən yoxlama, risk balı
-- [x] Sintetik ssenarilər A–E (109 test keçir)
+- [x] Sintetik ssenarilər A–O (132 test keçir)
 - [x] FastAPI (`/analyze`, `/verify`, `/samples`, `/results`, `/qr/check`, `/qr/decode`), testlər `tests/test_api.py`
 - [x] Frontend (Stitch dizaynı əsasında): yükləmə, analiz paneli, hücum təkrarı, düzəliş nəticəsi, nəticələr cədvəli, QR-Guard səhifəsi — brauzerdə yoxlanıb
 - [x] QR-Guard: link analizi, QR şəkli oxuma (opencv), 40 linklik sintetik test seti (20/20 benign, 20/20 suspicious), testlər `tests/test_qrguard.py`

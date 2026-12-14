@@ -68,6 +68,59 @@ def finding_view(account: Account, finding: Finding, index: int) -> tuple[dict, 
                 _step(role_arn, OUTCOME_ID, "is_admin",
                       "Funksiya admin hüquqları ilə işləyir: hesab ələ keçirilir")
             )
+    elif finding.rule_id == "PASSROLE-EC2":
+        extra_nodes.append({"id": perm_id, "label": finding.path[1], "kind": "permission", "admin": False})
+        steps.append(
+            _step(attacker_arn, perm_id, "has_permission",
+                  f"«{finding.attacker}» EC2 instansı işə salır və admin rolunu ötürür (iam:PassRole)")
+        )
+        for role_arn in ev["role_arns"]:
+            role = account.principal_by_arn(role_arn)
+            role_name = role.name if role else role_arn
+            steps.append(
+                _step(perm_id, role_arn, "passes_role",
+                      f"Admin rolu «{role_name}» instans profilinə ötürülür (EC2 etibar edir)")
+            )
+            steps.append(
+                _step(role_arn, OUTCOME_ID, "is_admin",
+                      "Instans admin hüquqları ilə işləyir: hesab ələ keçirilir")
+            )
+    elif finding.rule_id == "CLOUDTRAIL-EVASION":
+        service_id = "service:cloudtrail"
+        extra_nodes.append({"id": perm_id, "label": ", ".join(ev.get("actions", [])), "kind": "permission", "admin": False})
+        extra_nodes.append({"id": service_id, "label": "CloudTrail", "kind": "group", "admin": False})
+        what = " və ".join(ev.get("actions", []))
+        steps = [
+            _step(attacker_arn, perm_id, "has_permission",
+                  f"«{finding.attacker}» {what} icra edə bilir"),
+            _step(perm_id, service_id, "disables_monitoring",
+                  "CloudTrail jurnalı dayandırılır və ya silinir — hücum izləri itir"),
+        ]
+    elif finding.rule_id == "LAMBDA-ENV-SECRETS":
+        secret_id = f"secret:{fid}"
+        extra_nodes.append({"id": secret_id, "label": "Həssas mühit dəyişəni", "kind": "permission", "admin": False})
+        names = "», «".join(ev.get("variables", []))
+        steps = [
+            _step(ev["function_arn"], secret_id, "has_secret_env",
+                  f"«{ev.get('function_name', finding.attacker)}» funksiyasının mühit dəyişəni "
+                  f"«{names}» potensial sirr adlandırır (dəyərlər göstərilmir)"),
+        ]
+    elif finding.rule_id == "S3-PUBLIC-BUCKET":
+        exposure_id = f"exposure:{fid}"
+        extra_nodes.append({"id": exposure_id, "label": "İctimai giriş", "kind": "permission", "admin": False})
+        reasons = "; ".join(ev.get("reasons", []))
+        steps = [
+            _step(ev["bucket_arn"], exposure_id, "public_access",
+                  f"«{ev.get('bucket', finding.attacker)}» bucket-i ictimai ola bilər: {reasons}"),
+        ]
+    elif finding.rule_id == "EC2-IMDSV1":
+        exposure_id = f"exposure:{fid}"
+        extra_nodes.append({"id": exposure_id, "label": "IMDSv1", "kind": "permission", "admin": False})
+        steps = [
+            _step(ev["instance_id"], exposure_id, "imdsv1_enabled",
+                  f"«{ev.get('instance_id')}» instansında HttpTokens=optional: IMDSv1 aktivdir, "
+                  "SSRF ilə instans rolunun açarları oğurlana bilər"),
+        ]
     elif finding.rule_id == "ASSUME-ROLE-CHAIN":
         # Replay is the real detected path: every hop (assume, code update,
         # runs_as, is_admin, ...) was recorded by the rule in evidence["hops"].
@@ -90,7 +143,10 @@ def finding_view(account: Account, finding: Finding, index: int) -> tuple[dict, 
     view = asdict(finding)
     view["id"] = fid
     view["replay"] = steps
-    view["policy"] = fix_policy(finding)
+    # Manual-remediation findings carry no guardrail: policy stays null rather
+    # than fabricating a Deny that cannot fix the underlying configuration.
+    view["policy"] = fix_policy(finding) if finding.fix else None
+    view["manual_remediation"] = not finding.fix
     return view, extra_nodes
 
 

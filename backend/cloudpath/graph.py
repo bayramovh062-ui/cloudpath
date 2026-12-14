@@ -42,6 +42,11 @@ def build_graph(account: Account) -> nx.DiGraph:
             if actions:
                 graph.add_edge(p.arn, fn.arn, type="can_update_code", actions=actions)
 
+    for bucket in account.buckets:
+        graph.add_node(bucket.arn, kind="bucket", name=bucket.name, admin=False)
+    for instance in account.instances:
+        graph.add_node(instance.id, kind="ec2", name=instance.id, admin=False)
+
     for role in account.roles.values():
         for p in principals:
             mode = account.can_assume(p, role)

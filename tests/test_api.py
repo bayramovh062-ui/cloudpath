@@ -25,6 +25,15 @@ def test_samples_list_and_get():
         "scenario_c_clean",
         "scenario_d_assume_chain",
         "scenario_e_assume_no_permission",
+        "scenario_f_passrole_ec2",
+        "scenario_g_passrole_ec2_no_trust",
+        "scenario_h_cloudtrail_evasion",
+        "scenario_i_cloudtrail_denied",
+        "scenario_j_lambda_env_secrets",
+        "scenario_k_lambda_env_clean",
+        "scenario_l_s3_public",
+        "scenario_n_imdsv1",
+        "scenario_o_imdsv1_required",
     }
     assert "UserDetailList" in sample("scenario_a_lambda_privesc")
     assert client.get("/samples/nope").status_code == 404
@@ -87,8 +96,25 @@ def test_results_table_is_measured_not_hardcoded():
     rows = {r["id"]: r for r in data["scenarios"]}
     assert rows["scenario_a_lambda_privesc"]["paths"] == 1
     assert rows["scenario_b_iam_permissions"]["score_before"] == 25
-    assert all(r["score_after"] == 0 and r["closed"] for r in rows.values())
-    assert all(r["false_positives"] == 0 and r["missed"] == 0 for r in rows.values())
+    # Automatic-remediation scenarios fully close; manual-remediation ones
+    # (env secrets, public bucket, IMDSv1) truthfully stay open.
+    auto_closed = {
+        "scenario_a_lambda_privesc", "scenario_b_iam_permissions",
+        "scenario_c_clean", "scenario_d_assume_chain",
+        "scenario_e_assume_no_permission", "scenario_f_passrole_ec2",
+        "scenario_g_passrole_ec2_no_trust", "scenario_h_cloudtrail_evasion",
+        "scenario_i_cloudtrail_denied", "scenario_k_lambda_env_clean",
+        "scenario_o_imdsv1_required",
+    }
+    manual_open = {
+        "scenario_j_lambda_env_secrets", "scenario_l_s3_public", "scenario_n_imdsv1",
+    }
+    for rid, row in rows.items():
+        if rid in auto_closed:
+            assert row["score_after"] == 0 and row["closed"], rid
+        elif rid in manual_open:
+            assert row["score_after"] > 0 and not row["closed"], rid
+        assert row["false_positives"] == 0 and row["missed"] == 0, rid
     assert rows["scenario_c_clean"]["paths"] == 0
     assert data["qr_guard"]["suspicious_total"] > 0
 
@@ -97,7 +123,7 @@ def test_analyze_scenario_d_assume_chain():
     data = client.post("/analyze", json=sample("scenario_d_assume_chain")).json()
     assert data["summary"]["findings"] == 2
     assert data["summary"]["risk_score"] == 20
-    assert data["summary"]["rules_checked"] == 11
+    assert data["summary"]["rules_checked"] == 16
     by_rule = {f["rule_id"]: f for f in data["findings"]}
     assert set(by_rule) == {"LAMBDA-CODE-UPDATE", "ASSUME-ROLE-CHAIN"}
     chain = by_rule["ASSUME-ROLE-CHAIN"]

@@ -1,0 +1,73 @@
+{
+  "_meta": {
+    "synthetic": true,
+    "scenario": "G",
+    "description": "Negative case for PASSROLE-EC2: the user may run EC2 instances and pass an administrator role, but that role's trust policy only allows Lambda — EC2 cannot assume it, so no PassRole+RunInstances path may be reported. No real accounts, keys or data.",
+    "expected_findings": [],
+    "expected_clean": [
+      "deploy-ci: no PASSROLE-EC2 (role does not trust ec2.amazonaws.com)"
+    ]
+  },
+  "UserDetailList": [
+    {
+      "Path": "/",
+      "UserName": "deploy-ci",
+      "UserId": "AIDAEXAMPLEDEPLOYCI01",
+      "Arn": "arn:aws:iam::111122223333:user/deploy-ci",
+      "GroupList": [],
+      "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "ec2-deployer",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["ec2:RunInstances", "ec2:CreateTags"],
+                "Resource": "*"
+              },
+              {
+                "Effect": "Allow",
+                "Action": "iam:PassRole",
+                "Resource": "arn:aws:iam::111122223333:role/lambda-admin-role"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "GroupDetailList": [],
+  "RoleDetailList": [
+    {
+      "Path": "/",
+      "RoleName": "lambda-admin-role",
+      "RoleId": "AROAEXAMPLELAMBDAADM1",
+      "Arn": "arn:aws:iam::111122223333:role/lambda-admin-role",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": { "Service": "lambda.amazonaws.com" },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "AttachedManagedPolicies": [],
+      "RolePolicyList": [
+        {
+          "PolicyName": "admin-inline",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              { "Effect": "Allow", "Action": "*", "Resource": "*" }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "Policies": []
+}

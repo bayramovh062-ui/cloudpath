@@ -1,0 +1,100 @@
+{
+  "_meta": {
+    "synthetic": true,
+    "scenario": "L",
+    "description": "Synthetic account with three S3 buckets: one with Public Access Block disabled, one with a bucket policy allowing a public principal, and one properly private bucket that must NOT be reported. Manual remediation. No real accounts, keys or data.",
+    "expected_findings": [
+      "open-logs: S3-PUBLIC-BUCKET",
+      "public-assets: S3-PUBLIC-BUCKET"
+    ],
+    "expected_total": 2,
+    "expected_clean": [
+      "private-data: no S3-PUBLIC-BUCKET"
+    ]
+  },
+  "UserDetailList": [
+    {
+      "Path": "/",
+      "UserName": "ro-user",
+      "UserId": "AIDAEXAMPLEROUSER01",
+      "Arn": "arn:aws:iam::111122223333:user/ro-user",
+      "GroupList": [],
+      "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "read-only",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["s3:GetObject", "s3:ListBucket"],
+                "Resource": "arn:aws:s3:::reports-bucket/*"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "GroupDetailList": [],
+  "RoleDetailList": [],
+  "Policies": [],
+  "Buckets": [
+    {
+      "Name": "public-assets",
+      "CreationDate": "2024-01-01T00:00:00+00:00",
+      "PublicAccessBlockConfiguration": {
+        "BlockPublicAcls": false,
+        "IgnorePublicAcls": false,
+        "BlockPublicPolicy": false,
+        "RestrictPublicBuckets": false
+      }
+    },
+    {
+      "Name": "open-logs",
+      "CreationDate": "2024-01-01T00:00:00+00:00",
+      "PublicAccessBlockConfiguration": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+      },
+      "Policy": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": "*",
+            "Action": "s3:GetObject",
+            "Resource": "arn:aws:s3:::open-logs/*"
+          }
+        ]
+      }
+    },
+    {
+      "Name": "private-data",
+      "CreationDate": "2024-01-01T00:00:00+00:00",
+      "PublicAccessBlockConfiguration": {
+        "BlockPublicAcls": true,
+        "IgnorePublicAcls": true,
+        "BlockPublicPolicy": true,
+        "RestrictPublicBuckets": true
+      },
+      "Policy": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": { "AWS": "arn:aws:iam::111122223333:root" },
+            "Action": ["s3:GetObject", "s3:ListBucket"],
+            "Resource": [
+              "arn:aws:s3:::private-data",
+              "arn:aws:s3:::private-data/*"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

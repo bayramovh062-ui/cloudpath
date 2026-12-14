@@ -1,0 +1,63 @@
+{
+  "_meta": {
+    "synthetic": true,
+    "scenario": "H",
+    "description": "Synthetic account: two non-admin users can tamper with CloudTrail — one can stop logging, the other can delete the trail. Monitoring-evasion risk, not admin takeover. No real accounts, keys or data.",
+    "expected_findings": [
+      "audit-user: CLOUDTRAIL-EVASION",
+      "watch-user: CLOUDTRAIL-EVASION"
+    ],
+    "expected_total": 2
+  },
+  "UserDetailList": [
+    {
+      "Path": "/",
+      "UserName": "watch-user",
+      "UserId": "AIDAEXAMPLEWATCHUSER1",
+      "Arn": "arn:aws:iam::111122223333:user/watch-user",
+      "GroupList": [],
+      "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "trail-helper",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["cloudtrail:DescribeTrails", "cloudtrail:StopLogging"],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "Path": "/",
+      "UserName": "audit-user",
+      "UserId": "AIDAEXAMPLEAUDITUSE1",
+      "Arn": "arn:aws:iam::111122223333:user/audit-user",
+      "GroupList": [],
+      "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "trail-cleaner",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "cloudtrail:DeleteTrail",
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "GroupDetailList": [],
+  "RoleDetailList": [],
+  "Policies": []
+}

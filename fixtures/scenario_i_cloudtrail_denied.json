@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "synthetic": true,
+    "scenario": "I",
+    "description": "Negative case for CLOUDTRAIL-EVASION: the user is granted CloudTrail write actions but an explicit unconditional Deny overrides them, so no evasion finding may be reported. No real accounts, keys or data.",
+    "expected_findings": [],
+    "expected_clean": [
+      "watch-user: no CLOUDTRAIL-EVASION (explicit Deny overrides the Allow)"
+    ]
+  },
+  "UserDetailList": [
+    {
+      "Path": "/",
+      "UserName": "watch-user",
+      "UserId": "AIDAEXAMPLEWATCHUSER1",
+      "Arn": "arn:aws:iam::111122223333:user/watch-user",
+      "GroupList": [],
+      "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "trail-helper",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["cloudtrail:StopLogging", "cloudtrail:DeleteTrail"],
+                "Resource": "*"
+              },
+              {
+                "Effect": "Deny",
+                "Action": ["cloudtrail:StopLogging", "cloudtrail:DeleteTrail"],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "GroupDetailList": [],
+  "RoleDetailList": [],
+  "Policies": []
+}

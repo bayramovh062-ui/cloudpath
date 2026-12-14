@@ -67,6 +67,12 @@ export default function Fixed() {
 
       <section aria-label="Tətbiq olunan guardrail siyasətləri" className="flex flex-col gap-gutter-md">
         <h2 className="font-headline text-headline-md text-on-surface">Tətbiq olunan guardrail siyasətləri</h2>
+        {guardrails.length === 0 && (
+          <p className="font-body text-body-md text-text-secondary bg-surface-panel border border-border rounded px-gutter-md py-gutter-md">
+            Heç bir avtomatik guardrail tətbiq olunmadı — qalan tapıntılar manual
+            remediation tələb edir (əsas konfiqurasiya dəyişilməli və yenidən analiz edilməlidir).
+          </p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
           {guardrails.map((g) => (
             <article key={`${g.kind}:${g.principal}`} className="h-full bg-surface-panel border border-border rounded p-gutter-md flex flex-col justify-between gap-gutter-md">

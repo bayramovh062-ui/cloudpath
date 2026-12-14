@@ -74,6 +74,8 @@ def run(account: Account, graph: nx.DiGraph, prior: list[Finding]) -> list[Findi
 
     escalators: dict[str, Finding] = {}
     for f in prior:
+        if not f.reaches_admin:
+            continue  # monitoring-evasion / exposure findings are not admin paths
         pool = account.users if f.fix.get("kind") == "user" else account.roles
         p = pool.get(f.fix.get("name"))
         if p is None:

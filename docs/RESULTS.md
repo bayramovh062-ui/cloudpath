@@ -5,9 +5,10 @@ Mənbə: `GET /results` endpoint-i — bütün rəqəmlər hər sorğuda canlı
 `fixtures/scenario_*.json` (hamısı sintetikdir, `_meta.synthetic: true`).
 Əlavə kimi `fixtures/qr_links.json` üzərində QR-Guard offline analizi ölçülüb.
 
-Testlər: `pytest` — **109/109 keçir** (bu sənəd yazıldığı anda).
-Qayda sayı: **11** (`RULE_COUNT`: 2 Lambda qaydası + `PASSROLE-LAMBDA` +
-`ASSUME-ROLE-CHAIN` + 7 IAM icazə qaydası).
+Testlər: `pytest` — **132/132 keçir** (bu sənəd yazıldığı anda).
+Qayda sayı: **16** (`RULE_COUNT`: 2 Lambda qaydası + `PASSROLE-LAMBDA` +
+`PASSROLE-EC2` + `CLOUDTRAIL-EVASION` + `LAMBDA-ENV-SECRETS` +
+`S3-PUBLIC-BUCKET` + `EC2-IMDSV1` + `ASSUME-ROLE-CHAIN` + 7 IAM icazə qaydası).
 Gözlənilən nəticələr fixture-lərin `_meta.expected_findings` sahəsində saxlanılır
 (Phase E: `api.py`-dəki mərkəzi cədvəl silinib).
 
@@ -20,8 +21,25 @@ Gözlənilən nəticələr fixture-lərin `_meta.expected_findings` sahəsində 
 | C — Təmiz hesab | 0 | 0 | 0 | Təmiz | 0 | 0 |
 | D — AssumeRole zənciri | 2: `LAMBDA-CODE-UPDATE` (deploy-role), `ASSUME-ROLE-CHAIN` (deploy-user → deploy-role → report-generator → lambda-admin-role) | 20 | 0 | Bəli | 0 | 0 |
 | E — Trust var, icazə yox | 1: `LAMBDA-CODE-UPDATE` (deploy-role); zəncir YOX | 10 | 0 | Bəli | 0 | 0 |
+| F — PassRole+EC2 | 1: `PASSROLE-EC2` (deploy-ci → ec2-admin-role, EC2 trust) | 10 | 0 | Bəli | 0 | 0 |
+| G — PassRole, EC2 trust yox | 0 (rol yalnız lambda-ya etibar edir) | 0 | 0 | Təmiz | 0 | 0 |
+| H — CloudTrail | 2: `CLOUDTRAIL-EVASION` (watch-user StopLogging, audit-user DeleteTrail) — monitorinq pozuntusu, admin deyil | 10 | 0 | Bəli | 0 | 0 |
+| I — CloudTrailDenied | 0 (açıq Deny icazəni üstələyir) | 0 | 0 | Təmiz | 0 | 0 |
+| J — Lambda env secrets | 1: `LAMBDA-ENV-SECRETS` (payment-processor; yalnız DƏYİŞƏN ADLARI) | 5 | 5 | Manual — bağlanmır | 0 | 0 |
+| K — Lambda env təmiz | 0 (adi dəyişən adları) | 0 | 0 | Təmiz | 0 | 0 |
+| L — S3 public | 2: `S3-PUBLIC-BUCKET` (public-assets PAB sönülü, open-logs ictimai politika) | 10 | 10 | Manual — bağlanmır | 0 | 0 |
+| N — IMDSv1 | 1: `EC2-IMDSV1` (i-0aaa111, HttpTokens=optional) | 5 | 5 | Manual — bağlanmır | 0 | 0 |
+| O — IMDSv2/missing | 0 (required + MetadataOptions yoxdur) | 0 | 0 | Təmiz | 0 | 0 |
 
 Risk balı çəkisi: kritik = 10, yüksək = 5, orta = 2.
+
+Qeyd (Phase F): J, L və N ssenarilərində `verify()` qəsdən balı sıfırlamır —
+bu tapıntılar **manual remediation**-dir (Lambda env dəyişikliyi, bucket
+konfiqurasiyası, instans metadata-sı lazımdır); ümumi IAM Deny ilə həll
+olunmur, ona görə guardrail yaradılmır və tapıntı yenidən analizdə yalnız
+konfiqurasiya həqiqətən dəyişəndə yox olur. `CLOUDTRAIL-EVASION`
+`reaches_admin=False` daşıyır — admin yüksəlməsi kimi sayılmır və
+AssumeRole zəncirlərinə qatılmır.
 
 ### A ssenarisinin gözlənilən nəticəsi (fixture `_meta.expected_path` ilə uyğun)
 

@@ -1,0 +1,87 @@
+{
+  "_meta": {
+    "synthetic": true,
+    "scenario": "K",
+    "description": "Negative case for LAMBDA-ENV-SECRETS: a Lambda function whose environment variables have ordinary non-sensitive names must produce no finding. No real accounts, keys or data.",
+    "expected_findings": [],
+    "expected_clean": [
+      "payment-processor: no LAMBDA-ENV-SECRETS (ordinary variable names only)"
+    ]
+  },
+  "UserDetailList": [
+    {
+      "Path": "/",
+      "UserName": "ro-user",
+      "UserId": "AIDAEXAMPLEROUSER01",
+      "Arn": "arn:aws:iam::111122223333:user/ro-user",
+      "GroupList": [],
+      "AttachedManagedPolicies": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "read-only",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["s3:GetObject", "s3:ListBucket"],
+                "Resource": "arn:aws:s3:::reports-bucket/*"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "GroupDetailList": [],
+  "RoleDetailList": [
+    {
+      "Path": "/",
+      "RoleName": "payment-exec-role",
+      "RoleId": "AROAEXAMPLEPAYMENT01",
+      "Arn": "arn:aws:iam::111122223333:role/payment-exec-role",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": { "Service": "lambda.amazonaws.com" },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "AttachedManagedPolicies": [],
+      "RolePolicyList": [
+        {
+          "PolicyName": "write-logs",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "Policies": [],
+  "LambdaFunctions": [
+    {
+      "FunctionName": "payment-processor",
+      "FunctionArn": "arn:aws:lambda:eu-west-1:111122223333:function:payment-processor",
+      "Role": "arn:aws:iam::111122223333:role/payment-exec-role",
+      "Environment": {
+        "Variables": {
+          "LOG_LEVEL": "info",
+          "REGION": "eu-west-1",
+          "MAX_RETRIES": "3",
+          "FEATURE_FLAG": "beta"
+        }
+      }
+    }
+  ]
+}

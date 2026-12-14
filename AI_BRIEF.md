@@ -80,7 +80,7 @@ Key semantics (keep consistent):
 
 ## 8. Status and next tasks
 
-Done: parser, graph, 11 rules (incl. LAMBDA-CONFIG-UPDATE and ASSUME-ROLE-CHAIN), fixes and verification, risk score + note, scenarios A/B/C, FastAPI, frontend (browser-verified), QR-Guard (analysis + QR image decode), tests (109 passing), Phase A hardening, Phase B docs (README, docs/DEMO_SCRIPT.md, docs/RESULTS.md, docs/CloudPath_Project_Document.docx, docs/CloudPath_Presentation.pptx via docs/build_documents.py, docs/VIDEO_STORYBOARD.md). See README status for the exact list.
+Done: parser, graph, 16 rules (incl. LAMBDA-CONFIG-UPDATE, ASSUME-ROLE-CHAIN and the Phase F set), fixes and verification, risk score + note, scenarios A/B/C, FastAPI, frontend (browser-verified), QR-Guard (analysis + QR image decode), tests (132 passing), Phase A hardening, Phase B docs (README, docs/DEMO_SCRIPT.md, docs/RESULTS.md, docs/CloudPath_Project_Document.docx, docs/CloudPath_Presentation.pptx via docs/build_documents.py, docs/VIDEO_STORYBOARD.md). See README status for the exact list.
 
 Next, in order:
 1. DONE: `backend/api.py` (FastAPI) with /analyze, /verify, /samples, /results, /qr/check, /qr/decode.
@@ -89,6 +89,7 @@ Next, in order:
 4. DONE (Phase C): ASSUME-ROLE-CHAIN rule detects multi-step sts:AssumeRole chains (scenarios D/E fixtures); replay shows real intermediate hops.
 DONE (Phase D): QR-Guard hardened — DNS resolved once and connection pinned to the validated IP (no rebinding window), Host/TLS SNI preserved, every redirect revalidated, ALLOW_LIVE defaults to off.
 DONE (Phase E): expected findings live in fixture _meta.expected_findings; CloudSplaining 0.9.1 run for real on sanitized scenario copies (docs/comparison/, results in docs/RESULTS.md); PMapper needs a live AWS account so it was NOT run; real IAM export still pending.
+DONE (Phase F): PASSROLE-EC2, CLOUDTRAIL-EVASION (reaches_admin=False so it never feeds assume chains), LAMBDA-ENV-SECRETS, S3-PUBLIC-BUCKET, EC2-IMDSV1. Last three are manual_remediation (fix={} -> policy=null, no guardrail, verify() cannot close them). Parser now also reads LambdaFunctions[].Environment.Variables NAMES ONLY (values never stored), Buckets[].PublicAccessBlockConfiguration/Policy and Reservations[].Instances[].MetadataOptions.HttpTokens; missing data -> rule stays silent.
 5. Record the demo video manually following docs/VIDEO_STORYBOARD.md.
 6. Real IAM export test (with the owner's consent), official DOCX template if required by the contest.
 

@@ -4,6 +4,7 @@ import cytoscape from "cytoscape";
 const KIND = {
   user: "#3B82F6", role: "#A855F7", lambda: "#F97316",
   permission: "#64748B", outcome: "#DC2626", group: "#14B8A6",
+  bucket: "#0EA5E9", ec2: "#84CC16",
 };
 export const edgeId = (s, t) => `${s}>${t}`;
 
