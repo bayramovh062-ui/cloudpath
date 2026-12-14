@@ -335,7 +335,7 @@ def build_docx(arch_png):
     h1(doc, "13. QR-Guard (1-ci qat)")
     bullet(doc, "POST /qr/check: linki redaktə etmədən yoxlayır — sxem, domen, brend təqlidi (Levenshtein + yerli brend siyahısı: AWS, Microsoft, Google, Okta və banklar), ünvan quruluşu, .xyz kimi şübhəli TLD-lər.")
     bullet(doc, "POST /qr/decode: QR şəkil yükləyib (OpenCV/pyzbar) içindəki linki çıxarır və eyni yoxlamadan keçirir; link http/https deyilsə rədd edir.")
-    bullet(doc, "live=true yalnız domen yaşı və yönləndirmə zənciri üçün şəbəkə sorğusu göndərir; SSRF qoruyucusu daxili/private IP-ləri bloklayır. İctimai deployment-də ALLOW_LIVE=0 məcburidir.")
+    bullet(doc, "live=true yalnız domen yaşı və yönləndirmə zənciri üçün şəbəkə sorğusu göndərir; SSRF qoruyucusu daxili/private IP-ləri bloklayır. Canlı rejim susmaya görə sönülüdür; yalnız ALLOW_LIVE=1 açır.")
     bullet(doc, "Nəticə Azərbaycan dilində sadə izah + zərərsizləşdirilmiş link göstərimi (hxxps://..., [.] ilə).")
 
     # 14. Testlər və nəticələr
@@ -358,7 +358,7 @@ def build_docx(arch_png):
     h1(doc, "15. Təhlükəsizlik yanaşması")
     bullet(doc, "Repoda yalnız sintetik məlumat var; real açar və ixrac yoxdur (.gitignore qoruyur).")
     bullet(doc, "Alət read-only və offline-dir; düzəliş yalnız yaddaşdakı nüsxədədir.")
-    bullet(doc, "API gövdə limiti 5 MB, CORS whitelist, ALLOW_LIVE=0 ictimai deployment üçün məcburi.")
+    bullet(doc, "API gövdə limiti 5 MB, CORS whitelist, ALLOW_LIVE susmaya görə sönülüdür (yalnız =1 açır).")
     bullet(doc, "QR-Guard səhifəni açmır, JavaScript icra etmir, daxili IP-lərə sorğunu bloklayır.")
 
     # 16. Məhdudiyyətlər
@@ -575,7 +575,8 @@ def build_pptx(arch_png):
         "Səhifə açılmır, JS icra edilmir, daxili IP-lər bloklanır (SSRF)",
         "Nəticə: Azərbaycan dilində izah + zərərsizləşdirilmiş link",
         "Test: 20/20 benign, 20/20 şübhəli tutulan",
-        "İctimai deployment-də ALLOW_LIVE=0 məcburi",
+        "Dəqiq: test dəsti sintetikdir və qaydaları yazan şəxslə eynidir — müstəqil benchmark deyil",
+        "Live rejim susmaya görə bağlı (ALLOW_LIVE=1)",
     ])
 
     # 13. Nəticələr
@@ -604,7 +605,7 @@ def build_pptx(arch_png):
         "Permission boundary, SCP, resurs əsaslı siyasətlər dəqiq qiymətləndirilmir",
         "IAM Condition qeyri-dəqiq (Allow sayılır, Deny nəzərə alınmır)",
         "Cross-account modellər yoxdur",
-        "Test datası sintetikdir; real ixracla yoxlama qalıb",
+        "Test datası sintetikdir (QR dəsti qaydaları yazan şəxslə eyni şəxs tərəfindən); real ixracla yoxlama qalıb",
         "Bütün mümkün yüksəlmə yollarını tutduğunu iddia etmirik",
     ])
 

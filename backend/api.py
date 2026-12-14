@@ -20,8 +20,9 @@ from qrguard.decode import DecodeError, decode_qr
 from qrguard.service import check_url, evaluate
 
 MAX_BYTES = 5_000_000
-# Live mode makes the server fetch user-supplied URLs. Set ALLOW_LIVE=0 on public deployments.
-ALLOW_LIVE = os.getenv("ALLOW_LIVE", "1") != "0"
+# Live mode makes the server fetch user-supplied URLs. Disabled by default:
+# only an explicit ALLOW_LIVE=1 enables it (missing or invalid values stay off).
+ALLOW_LIVE = os.getenv("ALLOW_LIVE", "0").strip().lower() == "1"
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 
 app = FastAPI(title="CloudPath API", version="0.1.0")

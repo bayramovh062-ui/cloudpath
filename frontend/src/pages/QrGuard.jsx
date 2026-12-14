@@ -66,6 +66,11 @@ export default function QrGuard() {
             <span className="font-label text-label-sm">Səhifə açılmır, JavaScript icra edilmir.</span>
           </div>
         </div>
+        <p className="font-label text-label-sm text-text-secondary">
+          Qeyd: 40 linklik test dəsti sintetikdir və analizin qaydalarını yazan şəxslə
+          eyni şəxs tərəfindən hazırlanıb — bu, müstəqil benchmark deyil və ümumi
+          aşkarlama dəqiqliyinin sübutu sayılmamalıdır.
+        </p>
 
         {tab === "qr" ? (
           <div className="bg-surface border-2 border-dashed border-border rounded p-gutter-xl flex flex-col items-center text-center gap-gutter-sm">

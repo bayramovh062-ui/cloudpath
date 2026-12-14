@@ -16,6 +16,7 @@ Layihənin ətraflı izahı (başqa AI və ya yeni iştirakçı üçün): [AI_BR
 - Sistem **offline** işləyir, AWS açarı tələb etmir və heç nəyi dəyişmir (düzəliş yalnız yaddaşdakı kopiyada tətbiq olunur).
 - Repoda **yalnız sintetik** məlumat var (`fixtures/`). Real hesab ixracını və ya açarları bura qoymayın.
 - Linklər yoxlananda səhifə açılmır, JavaScript icra edilmir, daxili IP-lərə sorğu bloklanır.
+- QR-Guard test dəsti (**40 sintetik link**) analizin qaydalarını yazan şəxslə eyni şəxs tərəfindən hazırlanıb — bu, müstəqil benchmark **deyil** və ümumi aşkarlama dəqiqliyinin sübutu sayılmamalıdır; nəticələr yalnız layihənin öz ssenarilərində davranışı göstərir. Müstəqil validasiya gələcək işdir.
 
 ## Məhdudiyyətlər
 
@@ -56,10 +57,12 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 
 ## Production-a yerləşdirmə: `ALLOW_LIVE`
 
-`POST /qr/check` və `POST /qr/decode` `live=true` ilə yönləndirmə zəncirini izləyə və domen yaşını yoxlaya bilər — yəni server istifadəçinin verdiyi URL-lərə şəbəkə sorğusu göndərir. **İctimai deployment-larda `ALLOW_LIVE=0` məcburidir.** Əks halda açıq endpoint SSRF hücum səthinə çevrilir: hücumçu daxili IP-lərə, metadata servisə (`169.254.169.254`) və ya intranet ünvanlarına sorğu göndərə bilər. Backend-də SSRF qoruyucusu (private IP bloklanması) var, lakin canlı rejimi ümumiyyətlə söndürmək ən təhlükəsiz seçimdir:
+`POST /qr/check` və `POST /qr/decode` `live=true` ilə yönləndirmə zəncirini izləyə və domen yaşını yoxlaya bilər — yəni server istifadəçinin verdiyi URL-lərə şəbəkə sorğusu göndərir. **Canlı rejim susmaya görə SÖNDÜRÜLMÜŞDÜR**: yalnız `ALLOW_LIVE=1` açıq şəkildə veriləndə aktivləşir; dəyişənin olmaması və ya yanlış dəyər təhlükəsiz şəkildə söndürülmüş sayılır. Canlı rejimdə belə DNS-rebinding qoruması var (hostname bir dəfə resolve olunur, sorğu yalnız təsdiqlənmiş IP-yə, orijinal Host/SNI ilə gedir, hər redirect yenidən yoxlanılır), lakin ictimai deployment-də canlı rejimi ümumiyyətlə açmamaq ən təhlükəsiz seçimdir:
 
 ```bash
-ALLOW_LIVE=0 uvicorn api:app --port 8000
+# live rejim (yalnız lazım olduqda, nəzarətli mühitdə):
+ALLOW_LIVE=1 uvicorn api:app --port 8000
+# susmaya görə: live bağlıdır, heç nə etmək lazım deyil
 ```
 
 ## Giriş formatı
@@ -76,5 +79,6 @@ ALLOW_LIVE=0 uvicorn api:app --port 8000
 - [x] FastAPI (`/analyze`, `/verify`, `/samples`, `/results`, `/qr/check`, `/qr/decode`), testlər `tests/test_api.py`
 - [x] Frontend (Stitch dizaynı əsasında): yükləmə, analiz paneli, hücum təkrarı, düzəliş nəticəsi, nəticələr cədvəli, QR-Guard səhifəsi — brauzerdə yoxlanıb
 - [x] QR-Guard: link analizi, QR şəkli oxuma (opencv), 40 linklik sintetik test seti (20/20 benign, 20/20 suspicious), testlər `tests/test_qrguard.py`
+- [x] QR-Guard təhlükəsizlik sərtləşdirməsi: DNS bir dəfə resolve olunur, sorğu yalnız təsdiqlənmiş IP-yə gedir (rebinding qoruması), Host/SNI orijinal hostu saxlayır, hər redirect yenidən yoxlanılır, `ALLOW_LIVE` susmaya görə sönülüdür
 - [x] Sənədlər: demo ssenarisi, nəticələr cədvəli, layihə sənədi (DOCX), prezentasiya (PPTX)
 - [ ] Real IAM ixracı ilə yoxlama, demo video (ssenari hazır: `docs/VIDEO_STORYBOARD.md`)
