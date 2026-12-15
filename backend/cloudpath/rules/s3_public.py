@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import fnmatch
 
+from ..i18n import pick
 from ..parser import Account, _as_list
 from .base import Finding
 
@@ -66,35 +67,56 @@ def run(account: Account, graph) -> list[Finding]:
             disabled = [f for f in _PAB_FLAGS if pab.get(f) is False]
             if disabled:
                 reasons.append(
-                    "Public Access Block qismən deaktivdir: " + ", ".join(disabled)
+                    pick(
+                        "Public Access Block qismən deaktivdir: " + ", ".join(disabled),
+                        "Public Access Block is partially disabled: " + ", ".join(disabled),
+                    )
                 )
         if bucket.policy is not None and _policy_is_public(bucket.policy):
-            reasons.append("bucket siyasəti ictimai principal-a (\"*\") oxuma icazəsi verir")
+            reasons.append(
+                pick(
+                    "bucket siyasəti ictimai principal-a (\"*\") oxuma icazəsi verir",
+                    "bucket policy grants read access to a public principal (\"*\")",
+                )
+            )
         if not reasons:
             continue
 
         findings.append(
             Finding(
                 rule_id=RULE_ID,
-                title="İctimai giriş mümkün olan S3 bucket",
+                title=pick(
+                    "İctimai giriş mümkün olan S3 bucket",
+                    "Publicly accessible S3 bucket",
+                ),
                 severity="high",
                 attacker=bucket.name,
                 path=[bucket.name, "ictimai giriş", "məlumat sızması riski"],
-                story=(
+                story=pick(
                     f"«{bucket.name}» bucket-ində ictimai giriş üçün sübut var: "
                     f"{'; '.join(reasons)}. İctimai bucket-dəki bütün obyektlər "
                     f"anonim daxil ola bilən hər kəs üçün oxuna bilər. Diqqət: alət "
                     f"bucket-in(metadata) konfiqurasiyasına baxır, obyektlərin "
-                    f"içindəki məlumatları göstərmir."
+                    f"içindəki məlumatları göstərmir.",
+                    f"Evidence of public access exists on the '{bucket.name}' bucket: "
+                    f"{'; '.join(reasons)}. Every object in a public bucket can be read "
+                    f"by anyone who can reach it anonymously. Note: the tool inspects "
+                    f"the bucket (metadata) configuration, not the objects inside it.",
                 ),
-                recommendation=(
+                recommendation=pick(
                     "Manual remediation: 1) Public Access Block-un dörd bayrağını da "
                     "true edin (s3api put-public-access-block). 2) Bucket siyasətindən "
                     "ictimai principal-a icazələri silin. 3) Bucket-in Exposure "
                     f"üçün hazırkı əlçatanlıq niyyətini yoxlayın. 4) Yenilənmiş "
                     "məlumatı yenidən analiz edin — tapıntı yalnız konfiqurasiya "
                     "dəyişildikdən sonra yox olur. Qeyd: IAM Deny siyasəti ilə "
-                    "bucket-in ictimai girişini bağlamaq olmur."
+                    "bucket-in ictimai girişini bağlamaq olmur.",
+                    "Manual remediation: 1) Enable all four Public Access Block flags "
+                    "(s3api put-public-access-block). 2) Remove public-principal "
+                    "permissions from the bucket policy. 3) Review whether the bucket's "
+                    "current exposure is intentional. 4) Re-analyse the updated data — "
+                    "the finding only clears once the configuration changes. Note: an "
+                    "IAM Deny policy cannot close a public bucket.",
                 ),
                 evidence={
                     "bucket": bucket.name,

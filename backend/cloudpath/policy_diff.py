@@ -7,9 +7,11 @@ Nothing is ever invented: identical inputs produce an empty diff.
 """
 from __future__ import annotations
 
+from .i18n import pick
+
 
 def _key(policy: dict) -> str:
-    return policy.get("PolicyName") or "(adsız)"
+    return policy.get("PolicyName") or pick("(adsız)", "(unnamed)")
 
 
 def diff_policies(before: list[dict], after: list[dict]) -> list[dict]:

@@ -1,8 +1,15 @@
-export const SEV = {
-  critical: { label: "Kritik", border: "border-l-danger", badge: "bg-danger-surface text-on-danger-surface" },
-  high: { label: "Yüksək", border: "border-l-warning", badge: "bg-warning-surface text-on-warning-surface" },
-  medium: { label: "Orta", border: "border-l-warning", badge: "bg-warning-surface text-on-warning-surface" },
+const SEV_CLS = {
+  critical: { border: "border-l-danger", badge: "bg-danger-surface text-on-danger-surface", key: "sev.critical" },
+  high: { border: "border-l-warning", badge: "bg-warning-surface text-on-warning-surface", key: "sev.high" },
+  medium: { border: "border-l-warning", badge: "bg-warning-surface text-on-warning-surface", key: "sev.medium" },
 };
+
+// Severity metadata: classes are theme-aware Tailwind classes; the label is
+// localized through the active language.
+export function sevInfo(severity, t) {
+  const s = SEV_CLS[severity] || SEV_CLS.medium;
+  return { label: t(s.key), border: s.border, badge: s.badge };
+}
 
 export const Icon = ({ name, size = 18, className = "" }) => (
   <span className={`material-symbols-outlined ${className}`} style={{ fontSize: size }} aria-hidden="true">

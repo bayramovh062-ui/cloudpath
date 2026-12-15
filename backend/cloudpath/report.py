@@ -13,18 +13,38 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 
+from .i18n import pick
+
 _SEVERITY_RANK = {"critical": 0, "high": 1, "medium": 2}
 
-_LIMITATIONS = [
-    "Alət tam offline və yalnız oxuma rejimindədir; AWS hesabına heç vaxt qoşulmur.",
-    "Permission boundary, AWS Organizations SCP, resurs əsaslı siyasətlər, "
-    "Condition-lar və cross-account modellər dəqiq qiymətləndirilmir.",
-    "Risk balı yalnız alətin qaydalarının görə biləcəyi yolları sayır; 0 bal "
-    "təhlükəsizlik demək deyil.",
-    "Manual remediation tapıntıları (məs. LAMBDA-ENV-SECRETS, S3-PUBLIC-BUCKET, "
-    "EC2-IMDSV1) avtomatik Deny ilə bağlanmır — əsas konfiqurasiya dəyişilməli "
-    "və yenidən analiz edilməlidir.",
-]
+
+def _limitations() -> list[str]:
+    return [
+        pick(
+            "Alət tam offline və yalnız oxuma rejimindədir; AWS hesabına heç vaxt qoşulmur.",
+            "The tool is fully offline and read-only; it never connects to an AWS account.",
+        ),
+        pick(
+            "Permission boundary, AWS Organizations SCP, resurs əsaslı siyasətlər, "
+            "Condition-lar və cross-account modellər dəqiq qiymətləndirilmir.",
+            "Permission boundaries, AWS Organizations SCPs, resource-based policies, "
+            "conditions and cross-account models are not evaluated precisely.",
+        ),
+        pick(
+            "Risk balı yalnız alətin qaydalarının görə biləcəyi yolları sayır; 0 bal "
+            "təhlükəsizlik demək deyil.",
+            "The risk score only counts paths visible to the tool's rules; a score of 0 "
+            "does not mean the account is safe.",
+        ),
+        pick(
+            "Manual remediation tapıntıları (məs. LAMBDA-ENV-SECRETS, S3-PUBLIC-BUCKET, "
+            "EC2-IMDSV1) avtomatik Deny ilə bağlanmır — əsas konfiqurasiya dəyişilməli "
+            "və yenidən analiz edilməlidir.",
+            "Manual-remediation findings (e.g. LAMBDA-ENV-SECRETS, S3-PUBLIC-BUCKET, "
+            "EC2-IMDSV1) cannot be closed by an automatic Deny — the underlying "
+            "configuration must be changed and re-analysed.",
+        ),
+    ]
 
 
 def _select(result: dict, finding_ids: list[str] | None) -> tuple[list[dict], str]:
@@ -84,7 +104,7 @@ def build_json_report(
         "findings": [_finding_entry(f) for f in findings],
         "graph": result.get("graph"),
         "warnings": result.get("warnings", []),
-        "limitations": list(_LIMITATIONS),
+        "limitations": _limitations(),
     }
 
 
@@ -114,31 +134,37 @@ def build_markdown_report(
     scope = report["scope"]
     summary = report["summary"]
 
-    scope_text = (
-        "bütün tapıntılar"
-        if scope["kind"] == "all"
-        else f"filtrlənmiş tapıntılar ({scope['reported_findings']}/{scope['total_findings']})"
+    scope_text = pick(
+        "bütün tapıntılar",
+        "all findings",
+    ) if scope["kind"] == "all" else pick(
+        f"filtrlənmiş tapıntılar ({scope['reported_findings']}/{scope['total_findings']})",
+        f"filtered findings ({scope['reported_findings']}/{scope['total_findings']})",
     )
     out = [
-        "# CloudPath — Təhlil Hesabatı",
+        pick("# CloudPath — Təhlil Hesabatı", "# CloudPath — Analysis Report"),
         "",
-        f"- **Yaradılıb:** {report['generated_at']}",
-        f"- **Əhatə:** {scope_text}",
-        f"- **Risk balı:** {summary['risk_score']} (qayda sayı: {summary['rules_checked']})",
+        pick(f"- **Yaradılıb:** {report['generated_at']}", f"- **Generated:** {report['generated_at']}"),
+        pick(f"- **Əhatə:** {scope_text}", f"- **Scope:** {scope_text}"),
+        pick(f"- **Risk balı:** {summary['risk_score']} (qayda sayı: {summary['rules_checked']})",
+             f"- **Risk score:** {summary['risk_score']} (rules checked: {summary['rules_checked']})"),
         "",
-        "## Xülasə",
+        pick("## Xülasə", "## Summary"),
         "",
-        "| Göstərici | Dəyər |",
-        "|---|---|",
-        f"| Hesabat olunan tapıntı | {summary['findings']} |",
-        f"| Risk balı | {summary['risk_score']} |",
-        f"| Yoxlanılan qayda | {summary['rules_checked']} |",
-        f"| İstifadəçi / rol / Lambda | {report['account']['users']} / {report['account']['roles']} / {report['account']['lambda_functions']} |",
+        pick("| Göstərici | Dəyər |", "| Metric | Value |"),
+        pick("|---|---|", "|---|---|"),
+        pick(f"| Hesabat olunan tapıntı | {summary['findings']} |",
+             f"| Reported findings | {summary['findings']} |"),
+        pick(f"| Risk balı | {summary['risk_score']} |", f"| Risk score | {summary['risk_score']} |"),
+        pick(f"| Yoxlanılan qayda | {summary['rules_checked']} |",
+             f"| Rules checked | {summary['rules_checked']} |"),
+        pick(f"| İstifadəçi / rol / Lambda | {report['account']['users']} / {report['account']['roles']} / {report['account']['lambda_functions']} |",
+             f"| Users / roles / Lambda | {report['account']['users']} / {report['account']['roles']} / {report['account']['lambda_functions']} |"),
         "",
-        "### Severity üzrə",
+        pick("### Severity üzrə", "### By severity"),
         "",
-        "| Severity | Say |",
-        "|---|---|",
+        pick("| Severity | Say |", "| Severity | Count |"),
+        pick("|---|---|", "|---|---|"),
     ]
     for sev in ("critical", "high", "medium"):
         out.append(f"| {_md(sev)} | {summary['by_severity'].get(sev, 0)} |")
@@ -148,40 +174,47 @@ def build_markdown_report(
         key=lambda f: (f.get("attacker") or "", _SEVERITY_RANK.get(f.get("severity"), 9), f.get("id") or ""),
     )
     if findings:
-        out += ["", "## Tapıntılar", ""]
+        out += ["", pick("## Tapıntılar", "## Findings"), ""]
         current_attacker = None
         for f in findings:
-            attacker = f.get("attacker") or "(naməlum)"
+            attacker = f.get("attacker") or pick("(naməlum)", "(unknown)")
             if attacker != current_attacker:
                 current_attacker = attacker
-                out += [f"### Principal: {_md(attacker)}", ""]
+                out += [pick(f"### Principal: {_md(attacker)}", f"### Principal: {_md(attacker)}"), ""]
             sev = f.get("severity") or "medium"
-            remediation = "**Manual remediation** — avtomatik Deny ilə bağlanmır" if f["remediation"] == "manual" else "Avtomatik guardrail mövcuddur"
+            remediation = (
+                pick("**Manual remediation** — avtomatik Deny ilə bağlanmır",
+                     "**Manual remediation** — cannot be closed by an automatic Deny")
+                if f["remediation"] == "manual"
+                else pick("Avtomatik guardrail mövcuddur", "Automatic guardrail available")
+            )
             out += [
                 f"#### [{f['id']}] {_md(f['title'])}",
                 "",
-                f"- **Qayda:** `{f['rule_id']}` · **Severity:** {_md(sev)}",
-                f"- **Remediation:** {remediation}",
-                f"- **İzah:** {_md(f['description'])}",
-                f"- **Tövsiyə:** {_md(f['recommendation'])}",
+                pick(f"- **Qayda:** `{f['rule_id']}` · **Severity:** {_md(sev)}",
+                     f"- **Rule:** `{f['rule_id']}` · **Severity:** {_md(sev)}"),
+                pick(f"- **Remediation:** {remediation}", f"- **Remediation:** {remediation}"),
+                pick(f"- **İzah:** {_md(f['description'])}", f"- **Description:** {_md(f['description'])}"),
+                pick(f"- **Tövsiyə:** {_md(f['recommendation'])}", f"- **Recommendation:** {_md(f['recommendation'])}"),
             ]
             if f.get("replay"):
                 steps = " → ".join(_md(s["text"]) for s in f["replay"])
-                out.append(f"- **Hücum addımları:** {steps}")
+                out.append(pick(f"- **Hücum addımları:** {steps}", f"- **Attack steps:** {steps}"))
             ev_lines = _evidence_lines(f.get("evidence"))
             if ev_lines:
-                out.append("- **Sübut:**")
+                out.append(pick("- **Sübut:**", "- **Evidence:**"))
                 out += ev_lines
             out.append("")
     else:
-        out += ["", "## Tapıntılar", "", "Tapıntı yoxdur.", ""]
+        out += ["", pick("## Tapıntılar", "## Findings"), "",
+                pick("Tapıntı yoxdur.", "No findings."), ""]
 
     if report["warnings"]:
-        out += ["## Xəbərdarlıqlar", ""]
+        out += [pick("## Xəbərdarlıqlar", "## Warnings"), ""]
         out += [f"- {_md(w)}" for w in report["warnings"]]
         out.append("")
 
-    out += ["## Məhdudiyyətlər", ""]
+    out += [pick("## Məhdudiyyətlər", "## Limitations"), ""]
     out += [f"- {lim}" for lim in report["limitations"]]
     out.append("")
     return "\n".join(out)

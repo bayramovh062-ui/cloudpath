@@ -18,8 +18,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ..graph import INVOKE, UPDATE_CODE, UPDATE_CONFIG
+from ..i18n import lang, pick
 from ..parser import Account, Principal
-from .base import GUARDRAIL_CAVEAT, Finding, grant_sources, pretty_source
+from .base import guardrail_caveat, Finding, grant_sources, pretty_source
 
 RULE_ID = "LAMBDA-CODE-UPDATE"
 
@@ -42,6 +43,10 @@ class LambdaTarget:
 
     @property
     def role_desc(self) -> str:
+        if lang() == "en":
+            if self.role.is_admin:
+                return "has full administrator privileges"
+            return "has full control over IAM (can make itself an administrator)"
         if self.role.is_admin:
             return "tam administrator hüququna malikdir"
         return "IAM üzərində tam səlahiyyətə malikdir (özünü administratora çevirə bilər)"
@@ -95,13 +100,19 @@ def targets(account: Account, graph) -> list[LambdaTarget]:
 def invoke_note(t: LambdaTarget) -> str:
     if t.can_invoke:
         return ""
-    return (
+    return pick(
         " Funksiyanı birbaşa çağırmaq icazəsi yoxdur, amma funksiya hadisə və ya "
-        "cədvəllə işə düşürsə, dəyişdirilmiş kod yenə icra olunacaq."
+        "cədvəllə işə düşürsə, dəyişdirilmiş kod yenə icra olunacaq.",
+        " There is no direct invoke permission, but if the function is triggered "
+        "by an event or schedule, the modified code will still run.",
     )
 
 
 def _what(actions: list[str]) -> str:
+    if lang() == "en":
+        if UPDATE_CONFIG in actions:
+            return "code and configuration (e.g. attaching a layer)"
+        return "code"
     if UPDATE_CONFIG in actions:
         return "kodunu və konfiqurasiyasını (məsələn, layer əlavə etməyi)"
     return "kodunu"
@@ -114,29 +125,50 @@ def run(account: Account, graph) -> list[Finding]:
         if UPDATE_CODE not in t.actions:
             continue  # configuration-only access: lambda_config_update.py
 
-        story = (
-            f"«{t.attacker.name}» administrator deyil, lakin «{t.fn_name}» funksiyasının "
-            f"{_what(t.actions)} dəyişə bilir ({', '.join(pretty_source(s) for s in t.granted_by)}). "
-            f"Bu funksiya «{t.role.name}» roluyla işləyir və həmin rol {t.role_desc}. "
-            f"Deməli, bu hesabın girişi oğurlanarsa, hücumçu funksiyaya öz kodunu "
-            f"yerləşdirib rolun hüquqları ilə icra edə və hesabı tam ələ keçirə bilər. "
-            f"Oxşar yol 2026-cı ildə Sysdig-in təhlil etdiyi AWS hücumunda istifadə olunub."
-            f"{invoke_note(t)}"
-        )
-
-        recommendation = (
-            f"1) «{t.attacker.name}» üçün {UPDATE_CODE} və {UPDATE_CONFIG} icazələrini "
-            f"götürün və ya yalnız deploy prosesinə (CI rolu) verin. "
-            f"2) «{t.fn_name}» funksiyasının icra rolu «{t.role.name}» üçün "
-            f"{', '.join(pretty_source(s) for s in t.admin_via)} əvəzinə funksiyanın real "
-            f"ehtiyacı olan minimal icazələri yazın."
-            f"{GUARDRAIL_CAVEAT}"
-        )
+        if lang() == "en":
+            story = (
+                f"'{t.attacker.name}' is not an administrator, but it can change the "
+                f"{_what(t.actions)} of the '{t.fn_name}' function "
+                f"({', '.join(pretty_source(s) for s in t.granted_by)}). "
+                f"That function runs with the '{t.role.name}' role, and that role "
+                f"{t.role_desc}. So if this account's credentials are stolen, the attacker "
+                f"can plant their own code in the function, run it with the role's "
+                f"privileges and fully take over the account. "
+                f"A similar path was used in an AWS intrusion analysed by Sysdig in 2026."
+                f"{invoke_note(t)}"
+            )
+            recommendation = (
+                f"1) Remove {UPDATE_CODE} and {UPDATE_CONFIG} for '{t.attacker.name}' or "
+                f"grant them only to the deploy pipeline (CI role). "
+                f"2) For the '{t.role.name}' execution role of '{t.fn_name}', replace "
+                f"{', '.join(pretty_source(s) for s in t.admin_via)} with the minimal "
+                f"permissions the function actually needs.{guardrail_caveat()}"
+            )
+            title = "Gain admin rights by changing Lambda code or configuration"
+        else:
+            story = (
+                f"«{t.attacker.name}» administrator deyil, lakin «{t.fn_name}» funksiyasının "
+                f"{_what(t.actions)} dəyişə bilir ({', '.join(pretty_source(s) for s in t.granted_by)}). "
+                f"Bu funksiya «{t.role.name}» roluyla işləyir və həmin rol {t.role_desc}. "
+                f"Deməli, bu hesabın girişi oğurlanarsa, hücumçu funksiyaya öz kodunu "
+                f"yerləşdirib rolun hüquqları ilə icra edə və hesabı tam ələ keçirə bilər. "
+                f"Oxşar yol 2026-cı ildə Sysdig-in təhlil etdiyi AWS hücumunda istifadə olunub."
+                f"{invoke_note(t)}"
+            )
+            recommendation = (
+                f"1) «{t.attacker.name}» üçün {UPDATE_CODE} və {UPDATE_CONFIG} icazələrini "
+                f"götürün və ya yalnız deploy prosesinə (CI rolu) verin. "
+                f"2) «{t.fn_name}» funksiyasının icra rolu «{t.role.name}» üçün "
+                f"{', '.join(pretty_source(s) for s in t.admin_via)} əvəzinə funksiyanın real "
+                f"ehtiyacı olan minimal icazələri yazın."
+                f"{guardrail_caveat()}"
+            )
+            title = "Lambda kodunu və ya konfiqurasiyasını dəyişərək admin hüququ əldə etmək"
 
         findings.append(
             Finding(
                 rule_id=RULE_ID,
-                title="Lambda kodunu və ya konfiqurasiyasını dəyişərək admin hüququ əldə etmək",
+                title=title,
                 severity="critical",
                 attacker=t.attacker.name,
                 path=[t.attacker.name, t.fn_name, t.role.name],

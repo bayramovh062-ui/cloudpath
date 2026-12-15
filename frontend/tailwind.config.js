@@ -3,16 +3,23 @@ export default {
   theme: {
     extend: {
       colors: {
-        surface: "#0F172A", "on-surface": "#F8FAFC",
-        "surface-panel": "#1E293B", "on-surface-panel": "#F1F5F9",
-        "surface-muted": "#0B1120", "on-surface-muted": "#94A3B8",
-        "text-secondary": "#94A3B8", "text-muted": "#64748B",
-        border: "#334155", "border-hover": "#475569",
-        primary: "#2563EB", "on-primary": "#FFFFFF",
-        "accent-blue": "#3B82F6",
-        danger: "#DC2626", "danger-text": "#F87171", "danger-surface": "#2A1215", "on-danger-surface": "#FCA5A5",
-        warning: "#D97706", "on-warning": "#0F172A", "warning-text": "#FBBF24", "warning-surface": "#2E2009", "on-warning-surface": "#FDE68A",
-        success: "#16A34A", "on-success": "#272727", "success-text": "#4ADE80", "success-surface": "#0F291E", "on-success-surface": "#86EFAC",
+        // Theme-aware colors: resolved from CSS variables defined in styles.css
+        // for [data-theme="dark"] (default) and [data-theme="light"].
+        surface: "var(--cp-surface)", "on-surface": "var(--cp-on-surface)",
+        "surface-panel": "var(--cp-surface-panel)", "on-surface-panel": "var(--cp-on-surface-panel)",
+        "surface-muted": "var(--cp-surface-muted)", "on-surface-muted": "var(--cp-on-surface-muted)",
+        "text-secondary": "var(--cp-text-secondary)", "text-muted": "var(--cp-text-muted)",
+        border: "var(--cp-border)", "border-hover": "var(--cp-border-hover)",
+        primary: "var(--cp-primary)", "on-primary": "var(--cp-on-primary)",
+        "accent-blue": "var(--cp-accent-blue)",
+        danger: "var(--cp-danger)", "danger-text": "var(--cp-danger-text)",
+        "danger-surface": "var(--cp-danger-surface)", "on-danger-surface": "var(--cp-on-danger-surface)",
+        warning: "var(--cp-warning)", "on-warning": "var(--cp-on-warning)",
+        "warning-text": "var(--cp-warning-text)", "warning-surface": "var(--cp-warning-surface)",
+        "on-warning-surface": "var(--cp-on-warning-surface)",
+        success: "var(--cp-success)", "on-success": "var(--cp-on-success)",
+        "success-text": "var(--cp-success-text)", "success-surface": "var(--cp-success-surface)",
+        "on-success-surface": "var(--cp-on-success-surface)",
       },
       borderRadius: { sm: "4px", DEFAULT: "8px", md: "8px", lg: "8px" },
       spacing: {

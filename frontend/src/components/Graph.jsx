@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import cytoscape from "cytoscape";
+import { usePrefs } from "../i18n.jsx";
 
 const KIND = {
   user: "#3B82F6", role: "#A855F7", lambda: "#F97316",
@@ -8,16 +9,22 @@ const KIND = {
 };
 export const edgeId = (s, t) => `${s}>${t}`;
 
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
 /**
  * graph: {nodes:[{id,label,kind,admin,position?}], edges:[{source,target,attack}]}
  * replay/step: highlight walked attack edges (yellow), remaining ones stay dim red.
  * preset: nodes carry their own `position`.
  */
 export default function Graph({ graph, replay = null, step = -1, height = 460, preset = false, compact = false }) {
+  const { theme } = usePrefs();
   const box = useRef();
   const cy = useRef();
 
   useEffect(() => {
+    const g = (name) => cssVar(`--g-${name}`);
     const elements = [
       ...graph.nodes.map((n) => ({ data: { ...n }, position: n.position })),
       ...graph.edges.map((e) => ({
@@ -33,24 +40,24 @@ export default function Graph({ graph, replay = null, step = -1, height = 460, p
         : { name: "breadthfirst", directed: true, padding: 24, spacingFactor: compact ? 0.9 : 1.2 },
       style: [
         { selector: "node", style: {
-            label: "data(label)", "font-size": compact ? 9 : 11, color: "#CBD5E1",
+            label: "data(label)", "font-size": compact ? 9 : 11, color: g("label"),
             "font-family": "Source Code Pro, monospace", "text-valign": "bottom", "text-margin-y": 5,
             "background-color": (n) => KIND[n.data("kind")] || "#64748B",
             width: compact ? 22 : 34, height: compact ? 22 : 34 } },
-        { selector: "node[?admin]", style: { "border-width": 3, "border-color": "#EAB308" } },
-        { selector: "node[kind = 'outcome']", style: { label: "Administrator", color: "#FDE68A" } },
-        { selector: "node[kind = 'permission']", style: { "background-color": "#1E293B", "border-width": 2, "border-color": "#64748B" } },
+        { selector: "node[?admin]", style: { "border-width": 3, "border-color": g("admin-border") } },
+        { selector: "node[kind = 'outcome']", style: { label: "Administrator", color: g("outcome-label") } },
+        { selector: "node[kind = 'permission']", style: { "background-color": g("perm-bg"), "border-width": 2, "border-color": g("perm-border") } },
         { selector: "edge", style: {
-            width: 1.5, "line-color": "#475569", "target-arrow-color": "#475569",
+            width: 1.5, "line-color": g("edge"), "target-arrow-color": g("edge"),
             "target-arrow-shape": "triangle", "curve-style": "bezier" } },
-        { selector: "edge[?attack]", style: { "line-color": "#DC2626", "target-arrow-color": "#DC2626", width: 3 } },
+        { selector: "edge[?attack]", style: { "line-color": g("attack"), "target-arrow-color": g("attack"), width: 3 } },
         { selector: "edge.dim", style: { opacity: 0.45, "line-style": "dashed" } },
-        { selector: "edge.hit", style: { opacity: 1, "line-style": "solid", "line-color": "#FBBF24", "target-arrow-color": "#FBBF24", width: 5 } },
-        { selector: "node.hit", style: { "border-width": 4, "border-color": "#FBBF24" } },
+        { selector: "edge.hit", style: { opacity: 1, "line-style": "solid", "line-color": g("hit"), "target-arrow-color": g("hit"), width: 5 } },
+        { selector: "node.hit", style: { "border-width": 4, "border-color": g("hit") } },
       ],
     });
     return () => cy.current.destroy();
-  }, [graph, preset, compact]);
+  }, [graph, preset, compact, theme]);
 
   useEffect(() => {
     const c = cy.current;

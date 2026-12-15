@@ -25,8 +25,9 @@ from __future__ import annotations
 import networkx as nx
 
 from ..graph import UPDATE_CODE
+from ..i18n import lang, pick
 from ..parser import ASSUME_ROLE, Account
-from .base import GUARDRAIL_CAVEAT, Finding
+from .base import guardrail_caveat, Finding
 
 RULE_ID = "ASSUME-ROLE-CHAIN"
 OUTCOME = "outcome:admin"
@@ -35,9 +36,16 @@ MAX_PREFIX_HOPS = 4  # lambda hops allowed before the first assume edge
 _SEVERITY_RANK = {"critical": 0, "high": 1, "medium": 2}
 
 _TRUST_TEXT = {
-    "direct": "rolun etibar siyasəti bu hesabı birbaşa göstərir",
-    "account": "rolun etibar siyasəti bütün hesaba etibar edir və bu hesabın sts:AssumeRole icazəsi var",
-    "wildcard": "rolun etibar siyasəti hər kəsə açıqdır və bu hesabın sts:AssumeRole icazəsi var",
+    "az": {
+        "direct": "rolun etibar siyasəti bu hesabı birbaşa göstərir",
+        "account": "rolun etibar siyasəti bütün hesaba etibar edir və bu hesabın sts:AssumeRole icazəsi var",
+        "wildcard": "rolun etibar siyasəti hər kəsə açıqdır və bu hesabın sts:AssumeRole icazəsi var",
+    },
+    "en": {
+        "direct": "the role's trust policy names this account directly",
+        "account": "the role's trust policy trusts the whole account and this account has sts:AssumeRole",
+        "wildcard": "the role's trust policy is open to everyone and this account has sts:AssumeRole",
+    },
 }
 
 
@@ -51,20 +59,40 @@ def _hop(graph: nx.DiGraph, escalators: dict[str, Finding], u: str, v: str) -> d
     data = graph.edges[u, v]
     kind = data["type"]
     un, vn = _name(graph, u), _name(graph, v)
+    en = lang() == "en"
     if kind == "can_update_code":
         if UPDATE_CODE in data.get("actions", []):
-            what = "kodunu və ya konfiqurasiyasını"
+            what = pick("kodunu və ya konfiqurasiyasını", "code or configuration")
         else:
-            what = "konfiqurasiyasını (layer, handler, mühit dəyişəni)"
-        text = f"«{un}» «{vn}» funksiyasının {what} dəyişir"
+            what = pick(
+                "konfiqurasiyasını (layer, handler, mühit dəyişəni)",
+                "configuration (layer, handler, environment variables)",
+            )
+        text = pick(
+            f"«{un}» «{vn}» funksiyasının {what} dəyişir",
+            f"'{un}' changes the {what} of the '{vn}' function",
+        )
     elif kind == "runs_as":
-        text = f"«{un}» funksiyası «{vn}» rolu ilə işləyir"
+        text = pick(
+            f"«{un}» funksiyası «{vn}» rolu ilə işləyir",
+            f"the '{un}' function runs with the '{vn}' role",
+        )
     elif kind == "can_assume":
-        text = f"«{un}» sts:AssumeRole ilə «{vn}» rolunu götürür ({_TRUST_TEXT[data['trust']]})"
+        trust = _TRUST_TEXT["en" if en else "az"][data["trust"]]
+        text = pick(
+            f"«{un}» sts:AssumeRole ilə «{vn}» rolunu götürür ({trust})",
+            f"'{un}' assumes the '{vn}' role via sts:AssumeRole ({trust})",
+        )
     elif kind == "escalates":
-        text = f"«{un}» özü administratora yüksələ bilir ({escalators[u].rule_id})"
+        text = pick(
+            f"«{un}» özü administratora yüksələ bilir ({escalators[u].rule_id})",
+            f"'{un}' can escalate to administrator on its own ({escalators[u].rule_id})",
+        )
     else:  # is_admin
-        text = f"«{un}» rolu administrator hüquqlarına malikdir: hesab ələ keçirilir"
+        text = pick(
+            f"«{un}» rolu administrator hüquqlarına malikdir: hesab ələ keçirilir",
+            f"the '{un}' role has administrator privileges: the account is taken over",
+        )
     return {"source": u, "target": v, "type": kind, "text": text}
 
 
@@ -145,37 +173,71 @@ def run(account: Account, graph: nx.DiGraph, prior: list[Finding]) -> list[Findi
 
                 chain = " → ".join(_name(full, n) for n in nodes)
                 steps = len(hops)
-                if a.arn == attacker.arn:
-                    where = f"«{attacker.name}»"
-                    fix_note = (
-                        f"«{a.name}» üçün «{b.name}» rolunu götürmək icazəsini (sts:AssumeRole) "
-                        f"götürün və ya «{b.name}» rolunun etibar siyasətindən (trust) bu hesabı çıxarın."
+                if lang() == "en":
+                    if a.arn == attacker.arn:
+                        where = f"'{attacker.name}'"
+                        fix_note = (
+                            f"Remove the permission to assume role '{b.name}' "
+                            f"(sts:AssumeRole) for '{a.name}', or remove this account "
+                            f"from '{b.name}' role's trust policy."
+                        )
+                    else:
+                        where = f"'{attacker.name}' (first reaches the permissions of the '{a.name}' role)"
+                        fix_note = (
+                            f"Remove the permission to assume role '{b.name}' "
+                            f"(sts:AssumeRole) for the '{a.name}' role, or remove the "
+                            f"'{a.name}' role from '{b.name}' role's trust policy."
+                        )
+                    story = (
+                        f"{where} is not an administrator, but can reach administrator "
+                        f"in {steps} steps: {chain}. Each step may look harmless alone, "
+                        f"but together they form a path. First assume hop: "
+                        f"'{a.name}' → '{b.name}' ({_TRUST_TEXT['en'][edge['trust']]}). "
+                        f"So if this account's credentials are stolen, the attacker can "
+                        f"assume roles in sequence and fully take over the account."
                     )
+                    recommendation = (
+                        f"1) {fix_note} "
+                        f"2) Restrict trust policies to specific users and roles, add a "
+                        f"condition (e.g. MFA) where possible; avoid trusting the whole "
+                        f"account. Quick guardrail: add an explicit Deny on sts:AssumeRole "
+                        f"for '{b.name}' to the '{a.name}' account."
+                        f"{guardrail_caveat()}"
+                    )
+                    title = "Gain admin rights through an AssumeRole chain (sts:AssumeRole)"
                 else:
-                    where = f"«{attacker.name}» (əvvəl «{a.name}» rolunun icazələrinə çatır)"
-                    fix_note = (
-                        f"«{a.name}» rolu üçün «{b.name}» rolunu götürmək icazəsini (sts:AssumeRole) "
-                        f"götürün və ya «{b.name}» rolunun etibar siyasətindən (trust) «{a.name}» rolunu çıxarın."
+                    if a.arn == attacker.arn:
+                        where = f"«{attacker.name}»"
+                        fix_note = (
+                            f"«{a.name}» üçün «{b.name}» rolunu götürmək icazəsini (sts:AssumeRole) "
+                            f"götürün və ya «{b.name}» rolunun etibar siyasətindən (trust) bu hesabı çıxarın."
+                        )
+                    else:
+                        where = f"«{attacker.name}» (əvvəl «{a.name}» rolunun icazələrinə çatır)"
+                        fix_note = (
+                            f"«{a.name}» rolu üçün «{b.name}» rolunu götürmək icazəsini (sts:AssumeRole) "
+                            f"götürün və ya «{b.name}» rolunun etibar siyasətindən (trust) «{a.name}» rolunu çıxarın."
+                        )
+                    story = (
+                        f"{where} administrator deyil, lakin {steps} addımda administratora çata bilir: {chain}. "
+                        f"Hər addım təkbaşına zərərsiz görünə bilər, lakin birlikdə yol yaradır. İlk "
+                        f"götürmə addımı: «{a.name}» → «{b.name}» ({_TRUST_TEXT['az'][edge['trust']]}). "
+                        f"Deməli, bu hesabın girişi oğurlanarsa, hücumçu rolları ardıcıl götürüb "
+                        f"hesabı tam ələ keçirə bilər."
                     )
-                story = (
-                    f"{where} administrator deyil, lakin {steps} addımda administratora çata bilir: {chain}. "
-                    f"Hər addım təkbaşına zərərsiz görünə bilər, lakin birlikdə yol yaradır. İlk "
-                    f"götürmə addımı: «{a.name}» → «{b.name}» ({_TRUST_TEXT[edge['trust']]}). "
-                    f"Deməli, bu hesabın girişi oğurlanarsa, hücumçu rolları ardıcıl götürüb "
-                    f"hesabı tam ələ keçirə bilər."
-                )
-                recommendation = (
-                    f"1) {fix_note} "
-                    f"2) Etibar siyasətini konkret istifadəçi və rollara məhdudlaşdırın, mümkünsə "
-                    f"şərt (məsələn MFA) əlavə edin; bütün hesaba etibar etməkdən çəkinin. "
-                    f"Sürətli qoruyucu: «{a.name}» hesabına «{b.name}» üçün sts:AssumeRole-a açıq "
-                    f"Deny əlavə edin."
-                    f"{GUARDRAIL_CAVEAT}"
-                )
+                    recommendation = (
+                        f"1) {fix_note} "
+                        f"2) Etibar siyasətini konkret istifadəçi və rollara məhdudlaşdırın, mümkünsə "
+                        f"şərt (məsələn MFA) əlavə edin; bütün hesaba etibar etməkdən çəkinin. "
+                        f"Sürətli qoruyucu: «{a.name}» hesabına «{b.name}» üçün sts:AssumeRole-a açıq "
+                        f"Deny əlavə edin."
+                        f"{guardrail_caveat()}"
+                    )
+                    title = "Rol götürmə zənciri (sts:AssumeRole) ilə admin hüququ əldə etmək"
                 findings.append(
                     Finding(
                         rule_id=RULE_ID,
-                        title="Rol götürmə zənciri (sts:AssumeRole) ilə admin hüququ əldə etmək",
+                        title=title,
                         severity=severity,
                         attacker=attacker.name,
                         path=[_name(full, n) for n in nodes],

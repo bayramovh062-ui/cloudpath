@@ -15,6 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
+from cloudpath.i18n import pick, set_lang
 from cloudpath.report import build_json_report, build_markdown_report
 from cloudpath.viewmodel import analyze_raw, verify_raw
 from qrguard.decode import DecodeError, decode_qr
@@ -50,7 +51,21 @@ app.add_middleware(
 async def limit_body_size(request, call_next):
     length = request.headers.get("content-length")
     if length and length.isdigit() and int(length) > MAX_BYTES:
-        return JSONResponse({"detail": "Fayl çox böyükdür (maksimum 5 MB)."}, status_code=413)
+        return JSONResponse({"detail": pick(
+            "Fayl çox böyükdür (maksimum 5 MB).",
+            "File is too large (maximum 5 MB).",
+        )}, status_code=413)
+    return await call_next(request)
+
+
+@app.middleware("http")
+async def localize(request, call_next):
+    """Set the UI language for this request from ?lang=az|en (default az).
+
+    Registered last so it runs outermost: every endpoint — including error
+    responses — sees the language.
+    """
+    set_lang(request.query_params.get("lang"))
     return await call_next(request)
 
 
@@ -74,12 +89,18 @@ def _run(fn, raw):
     ):
         raise HTTPException(
             status_code=422,
-            detail="IAM ixracı tanınmadı: 'aws iam get-account-authorization-details' çıxışı gözlənilir.",
+            detail=pick(
+                "IAM ixracı tanınmadı: 'aws iam get-account-authorization-details' çıxışı gözlənilir.",
+                "IAM export not recognised: expected 'aws iam get-account-authorization-details' output.",
+            ),
         )
     try:
         return fn(raw)
     except (KeyError, TypeError, AttributeError, StopIteration) as exc:
-        raise HTTPException(status_code=422, detail=f"IAM JSON strukturu səhvdir: {exc!r}") from exc
+        raise HTTPException(status_code=422, detail=pick(
+            f"IAM JSON strukturu səhvdir: {exc!r}",
+            f"IAM JSON structure is invalid: {exc!r}",
+        )) from exc
 
 
 @app.get("/health")
@@ -96,7 +117,7 @@ def list_samples():
 def get_sample(sample_id: str):
     sample = _samples().get(sample_id)
     if sample is None:
-        raise HTTPException(status_code=404, detail="Belə nümunə yoxdur.")
+        raise HTTPException(status_code=404, detail=pick("Belə nümunə yoxdur.", "No such sample."))
     return json.loads(sample["path"].read_text(encoding="utf-8"))
 
 
@@ -133,7 +154,10 @@ def report_endpoint(req: ReportRequest):
         media = "text/markdown; charset=utf-8"
         ext = "md"
     else:
-        raise HTTPException(status_code=422, detail="Format yalnız 'json' və ya 'md' ola bilər.")
+        raise HTTPException(status_code=422, detail=pick(
+            "Format yalnız 'json' və ya 'md' ola bilər.",
+            "Format must be 'json' or 'md'.",
+        ))
     return Response(
         content=body,
         media_type=media,
@@ -195,7 +219,10 @@ async def qr_decode(request: Request, live: bool = False):
     """
     body = await request.body()
     if len(body) > MAX_BYTES:
-        raise HTTPException(status_code=413, detail="Şəkil çox böyükdür (maksimum 5 MB).")
+        raise HTTPException(status_code=413, detail=pick(
+            "Şəkil çox böyükdür (maksimum 5 MB).",
+            "Image is too large (maximum 5 MB).",
+        ))
     try:
         text = decode_qr(body)
     except DecodeError as exc:
@@ -203,9 +230,10 @@ async def qr_decode(request: Request, live: bool = False):
     try:
         return check_url(text, live=live and ALLOW_LIVE)
     except ValueError as exc:
-        raise HTTPException(
-            status_code=422, detail="QR kodun içindəkilər http/https linki deyil, ona görə yoxlanmadı."
-        ) from exc
+        raise HTTPException(status_code=422, detail=pick(
+            "QR kodun içindəkilər http/https linki deyil, ona görə yoxlanmadı.",
+            "The QR code does not contain an http/https link, so it was not checked.",
+        )) from exc
 
 
 class QrRequest(BaseModel):

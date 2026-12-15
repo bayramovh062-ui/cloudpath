@@ -1,19 +1,14 @@
 import { useEffect, useState } from "react";
 import { call } from "../api.js";
+import { usePrefs } from "../i18n.jsx";
 import { ErrorBox, Icon } from "../components/ui.jsx";
 
 const TH = "px-gutter-lg py-gutter-sm font-label text-label-sm text-text-secondary";
 const TD = "px-gutter-lg py-gutter-md font-body text-body-md tabular-nums";
 const dash = (v) => (v === null || v === undefined ? "—" : v);
 
-const STEPS = [
-  ["download", "İxrac", "IAM JSON çıxışı"],
-  ["hub", "Analiz", "Qrafikdə yol axtarışı"],
-  ["shield", "Düzəliş", "Deny guardrail əlavəsi"],
-  ["verified", "Yenidən yoxlama", "Yolun bağlanması təsdiqi"],
-];
-
 export default function Results() {
+  const { t } = usePrefs();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
 
@@ -21,12 +16,20 @@ export default function Results() {
     call("/results").then(setData).catch((e) => setError(e.message));
   }, []);
 
+  const steps = [
+    ["download", t("res.step1t"), t("res.step1x")],
+    ["hub", t("res.step2t"), t("res.step2x")],
+    ["shield", t("res.step3t"), t("res.step3x")],
+    ["verified", t("res.step4t"), t("res.step4x")],
+  ];
+  const honest = [t("res.honest1"), t("res.honest2"), t("res.honest3"), t("res.honest4")];
+
   return (
     <main className="flex-1 max-w-7xl w-full mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
       <section className="flex flex-col gap-gutter-xs">
-        <h1 className="font-headline text-headline-md text-on-surface">Qiymətləndirmə nəticələri</h1>
+        <h1 className="font-headline text-headline-md text-on-surface">{t("res.title")}</h1>
         <p className="font-body text-body-md text-text-secondary">
-          Sintetik AWS IAM test ssenariləri üzrə ölçmələr. Rəqəmlər hər açılışda analizdən canlı hesablanır.
+          {t("res.subtitle")}
         </p>
       </section>
 
@@ -34,13 +37,13 @@ export default function Results() {
 
       <section className="bg-surface-panel border border-border rounded overflow-hidden">
         <div className="px-gutter-lg py-gutter-md border-b border-border">
-          <h2 className="font-title text-title-md text-on-surface-panel">IAM Ssenari Qiymətləndirməsi</h2>
+          <h2 className="font-title text-title-md text-on-surface-panel">{t("res.tableTitle")}</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-border bg-surface-muted">
-                {["Ssenari", "Tapılan yol", "Risk balı əvvəl", "Risk balı sonra", "Yol bağlandı?", "Yalançı müsbət", "Buraxılmış"].map((h) => (
+                {[t("res.colScenario"), t("res.colPaths"), t("res.colBefore"), t("res.colAfter"), t("res.colClosed"), t("res.colFp"), t("res.colMissed")].map((h) => (
                   <th key={h} scope="col" className={TH}>{h}</th>
                 ))}
               </tr>
@@ -55,7 +58,7 @@ export default function Results() {
                   <td className={TD}>
                     <span className={`inline-flex items-center gap-gutter-xs font-label text-label-sm ${r.closed ? "text-success-text" : "text-danger-text"}`}>
                       <Icon name={r.closed ? "check_circle" : "cancel"} />
-                      {r.closed ? (r.paths === 0 ? "Təmiz" : "Bəli") : "Xeyr"}
+                      {r.closed ? (r.paths === 0 ? t("res.clean") : t("res.yes")) : t("res.no")}
                     </span>
                   </td>
                   <td className={`${TD} text-text-secondary`}>{dash(r.false_positives)}</td>
@@ -69,13 +72,12 @@ export default function Results() {
 
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
         <article className="h-full bg-surface-panel border border-border rounded p-gutter-lg flex flex-col gap-gutter-md">
-          <h2 className="font-title text-title-md text-on-surface-panel">QR-Guard Yoxlama Nəticələri</h2>
+          <h2 className="font-title text-title-md text-on-surface-panel">{t("res.qrTitle")}</h2>
           {data?.qr_guard ? (
             <pre className="font-mono text-mono-sm text-text-secondary">{JSON.stringify(data.qr_guard, null, 2)}</pre>
           ) : (
             <p className="font-body text-body-md text-text-secondary">
-              QR-Guard modulu hələ qurulmayıb, ona görə test linkləri üzrə nəticə yoxdur. Modul və test seti hazır olanda
-              burada ölçülmüş say görünəcək.
+              {t("res.qrMissing")}
             </p>
           )}
         </article>
@@ -83,18 +85,13 @@ export default function Results() {
         <article className="h-full bg-surface-panel border border-border rounded p-gutter-lg flex flex-col gap-gutter-md">
           <header className="flex items-center gap-gutter-sm">
             <Icon name="info" size={20} className="text-accent-blue" />
-            <h2 className="font-title text-title-md text-on-surface-panel">Dürüst qeydlər</h2>
+            <h2 className="font-title text-title-md text-on-surface-panel">{t("res.honestTitle")}</h2>
           </header>
           <ul className="flex flex-col gap-gutter-sm">
-            {[
-              "Test məlumatları sintetikdir",
-              "Alət tam offline və yalnız oxuma rejimindədir",
-              "Oxşar alətlər var (PMapper, Prowler, Cloudsplaining)",
-              "Yalançı müsbət və buraxılmış sayı yalnız bilinən sintetik ssenarilər üçün hesablanır",
-            ].map((t) => (
-              <li key={t} className="flex items-center gap-gutter-sm">
+            {honest.map((item) => (
+              <li key={item} className="flex items-center gap-gutter-sm">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent-blue shrink-0" />
-                <span className="font-body text-body-md text-text-secondary">{t}</span>
+                <span className="font-body text-body-md text-text-secondary">{item}</span>
               </li>
             ))}
           </ul>
@@ -102,9 +99,9 @@ export default function Results() {
       </section>
 
       <section className="bg-surface-panel border border-border rounded p-gutter-lg flex flex-col gap-gutter-md">
-        <h2 className="font-title text-title-md text-on-surface-panel">Necə işləyir</h2>
+        <h2 className="font-title text-title-md text-on-surface-panel">{t("res.howTitle")}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-          {STEPS.map(([icon, title, text], i) => (
+          {steps.map(([icon, title, text], i) => (
             <div key={title} className="bg-surface border border-border rounded p-gutter-md flex items-center gap-gutter-sm">
               <Icon name={icon} size={20} className={i === 3 ? "text-success-text shrink-0" : "text-accent-blue shrink-0"} />
               <div className="flex flex-col">

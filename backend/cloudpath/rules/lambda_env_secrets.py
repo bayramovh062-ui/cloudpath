@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import re
 
+from ..i18n import pick
 from ..parser import Account
 from .base import Finding
 
@@ -57,27 +58,42 @@ def run(account: Account, graph) -> list[Finding]:
         findings.append(
             Finding(
                 rule_id=RULE_ID,
-                title="Lambda funksiyasının mühit dəyişənlərində potensial sirrlər",
+                title=pick(
+                    "Lambda funksiyasının mühit dəyişənlərində potensial sirrlər",
+                    "Potential secrets in Lambda environment variables",
+                ),
                 severity="high",
                 attacker=fn.name,
                 path=[fn.name, "mühit dəyişənləri", "potensial sirrlər"],
-                story=(
+                story=pick(
                     f"«{fn.name}» funksiyasının mühit dəyişənləri arasında adından "
                     f"həssas görünən dəyişənlər var: «{names}». lambda:GetFunction* "
                     f"icazəsi olan hər principal bu dəyərləri oxuya bilər. "
                     f"Diqqət: alət yalnız dəyişənin ADINA baxır, dəyərə heç vaxt "
                     f"müraciət etmir və dəyəri göstərmir. AdLar adətən sirr "
                     f"saxlamaq üçün istifadə olunmur — real sirrlər AWS Secrets "
-                    f"Manager və ya SSM Parameter Store-da saxlanmalıdır."
+                    f"Manager və ya SSM Parameter Store-da saxlanmalıdır.",
+                    f"The '{fn.name}' function has environment variables whose names "
+                    f"look sensitive: «{names}». Any principal with lambda:GetFunction* "
+                    f"permission can read those values. Note: the tool only looks at "
+                    f"variable NAMES — it never reads or shows values. Names are not "
+                    f"meant for secrets; real secrets belong in AWS Secrets Manager "
+                    f"or SSM Parameter Store.",
                 ),
-                recommendation=(
+                recommendation=pick(
                     "Manual remediation: 1) Həssas dəyərləri funksiya konfiqurasiyasından "
                     "silin və onları Secrets Manager / SSM Parameter Store-a köçürün, "
                     "funksiya icra roluna yalnız oxuma icazəsi verin. 2) Artıq sızmış "
                     "ola bilən dəyərləri ROTASIYA edin (yeni dəyər yaradın). "
                     "3) Yenilənmiş ixracı yenidən analiz edin — tapıntı yalnız "
                     "dəyişən silindikdən sonra yox olur. Qeyd: ümumi IAM Deny "
-                    "siyasəti ilə bu problem həll olunmur."
+                    "siyasəti ilə bu problem həll olunmur.",
+                    "Manual remediation: 1) Remove the sensitive values from the function "
+                    "configuration and move them to Secrets Manager / SSM Parameter "
+                    "Store; grant the execution role read-only access. 2) ROTATE values "
+                    "that may already have leaked (issue new ones). 3) Re-analyse the "
+                    "updated export — the finding only clears once the variables are "
+                    "removed. Note: a generic IAM Deny policy cannot fix this.",
                 ),
                 evidence={
                     "function_arn": fn.arn,

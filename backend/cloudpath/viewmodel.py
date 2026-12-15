@@ -12,6 +12,7 @@ from .analyze import analyze
 from .fixes import POLICY_NAME, fix_policy, verify
 from .graph import build_graph
 from .parser import Account, build_account
+from .i18n import lang, pick
 from .policy_diff import diff_policies
 from .rules import RULE_COUNT
 from .rules.base import Finding
@@ -42,85 +43,121 @@ def finding_view(account: Account, finding: Finding, index: int) -> tuple[dict, 
 
     if finding.rule_id in ("LAMBDA-CODE-UPDATE", "LAMBDA-CONFIG-UPDATE"):
         fn_arn, role_arn = ev["function_arn"], ev["role_arn"]
-        change = (
+        change = pick(
             "funksiyanın konfiqurasiyasını (layer, handler, mühit dəyişəni) dəyişir"
             if finding.rule_id == "LAMBDA-CONFIG-UPDATE"
-            else "funksiyanın kodunu və ya konfiqurasiyasını dəyişir"
+            else "funksiyanın kodunu və ya konfiqurasiyasını dəyişir",
+            "changes the function's configuration (layer, handler, environment variables)"
+            if finding.rule_id == "LAMBDA-CONFIG-UPDATE"
+            else "changes the function's code or configuration",
         )
         steps = [
-            _step(attacker_arn, fn_arn, "can_update_code", f"«{finding.attacker}» {change}"),
-            _step(fn_arn, role_arn, "runs_as", "Funksiya admin rolu ilə işləyir"),
-            _step(role_arn, OUTCOME_ID, "is_admin",
-                  "Dəyişdirilmiş kod admin hüquqları ilə icra olunur: hesab ələ keçirilir"),
+            _step(attacker_arn, fn_arn, "can_update_code", pick(
+                f"«{finding.attacker}» {change}",
+                f"'{finding.attacker}' {change}",
+            )),
+            _step(fn_arn, role_arn, "runs_as", pick(
+                "Funksiya admin rolu ilə işləyir",
+                "The function runs with an admin role",
+            )),
+            _step(role_arn, OUTCOME_ID, "is_admin", pick(
+                "Dəyişdirilmiş kod admin hüquqları ilə icra olunur: hesab ələ keçirilir",
+                "The modified code runs with admin privileges: the account is taken over",
+            )),
         ]
     elif finding.rule_id == "PASSROLE-LAMBDA":
         extra_nodes.append({"id": perm_id, "label": finding.path[1], "kind": "permission", "admin": False})
         steps.append(
-            _step(attacker_arn, perm_id, "has_permission",
-                  f"«{finding.attacker}» yeni Lambda funksiyası yaradır")
+            _step(attacker_arn, perm_id, "has_permission", pick(
+                f"«{finding.attacker}» yeni Lambda funksiyası yaradır",
+                f"'{finding.attacker}' creates a new Lambda function",
+            ))
         )
         for role_arn in ev["admin_roles"]:
             role = account.principal_by_arn(role_arn)
             role_name = role.name if role else role_arn
             steps.append(
-                _step(perm_id, role_arn, "passes_role", f"Admin rolu «{role_name}» funksiyaya ötürülür")
+                _step(perm_id, role_arn, "passes_role", pick(
+                    f"Admin rolu «{role_name}» funksiyaya ötürülür",
+                    f"The admin role '{role_name}' is passed to the function",
+                ))
             )
             steps.append(
-                _step(role_arn, OUTCOME_ID, "is_admin",
-                      "Funksiya admin hüquqları ilə işləyir: hesab ələ keçirilir")
+                _step(role_arn, OUTCOME_ID, "is_admin", pick(
+                    "Funksiya admin hüquqları ilə işləyir: hesab ələ keçirilir",
+                    "The function runs with admin privileges: the account is taken over",
+                ))
             )
     elif finding.rule_id == "PASSROLE-EC2":
         extra_nodes.append({"id": perm_id, "label": finding.path[1], "kind": "permission", "admin": False})
         steps.append(
-            _step(attacker_arn, perm_id, "has_permission",
-                  f"«{finding.attacker}» EC2 instansı işə salır və admin rolunu ötürür (iam:PassRole)")
+            _step(attacker_arn, perm_id, "has_permission", pick(
+                f"«{finding.attacker}» EC2 instansı işə salır və admin rolunu ötürür (iam:PassRole)",
+                f"'{finding.attacker}' launches an EC2 instance and passes an admin role (iam:PassRole)",
+            ))
         )
         for role_arn in ev["role_arns"]:
             role = account.principal_by_arn(role_arn)
             role_name = role.name if role else role_arn
             steps.append(
-                _step(perm_id, role_arn, "passes_role",
-                      f"Admin rolu «{role_name}» instans profilinə ötürülür (EC2 etibar edir)")
+                _step(perm_id, role_arn, "passes_role", pick(
+                    f"Admin rolu «{role_name}» instans profilinə ötürülür (EC2 etibar edir)",
+                    f"The admin role '{role_name}' is passed to the instance profile (EC2 trusts it)",
+                ))
             )
             steps.append(
-                _step(role_arn, OUTCOME_ID, "is_admin",
-                      "Instans admin hüquqları ilə işləyir: hesab ələ keçirilir")
+                _step(role_arn, OUTCOME_ID, "is_admin", pick(
+                    "Instans admin hüquqları ilə işləyir: hesab ələ keçirilir",
+                    "The instance runs with admin privileges: the account is taken over",
+                ))
             )
     elif finding.rule_id == "CLOUDTRAIL-EVASION":
         service_id = "service:cloudtrail"
         extra_nodes.append({"id": perm_id, "label": ", ".join(ev.get("actions", [])), "kind": "permission", "admin": False})
         extra_nodes.append({"id": service_id, "label": "CloudTrail", "kind": "group", "admin": False})
-        what = " və ".join(ev.get("actions", []))
+        what = (" və " if lang() == "az" else ", ").join(ev.get("actions", []))
         steps = [
-            _step(attacker_arn, perm_id, "has_permission",
-                  f"«{finding.attacker}» {what} icra edə bilir"),
-            _step(perm_id, service_id, "disables_monitoring",
-                  "CloudTrail jurnalı dayandırılır və ya silinir — hücum izləri itir"),
+            _step(attacker_arn, perm_id, "has_permission", pick(
+                f"«{finding.attacker}» {what} icra edə bilir",
+                f"'{finding.attacker}' can perform {what}",
+            )),
+            _step(perm_id, service_id, "disables_monitoring", pick(
+                "CloudTrail jurnalı dayandırılır və ya silinir — hücum izləri itir",
+                "The CloudTrail log is stopped or deleted — attack traces are lost",
+            )),
         ]
     elif finding.rule_id == "LAMBDA-ENV-SECRETS":
         secret_id = f"secret:{fid}"
-        extra_nodes.append({"id": secret_id, "label": "Həssas mühit dəyişəni", "kind": "permission", "admin": False})
-        names = "», «".join(ev.get("variables", []))
+        extra_nodes.append({"id": secret_id, "label": pick("Həssas mühit dəyişəni", "Sensitive environment variable"), "kind": "permission", "admin": False})
+        names = ("», «" if lang() == "az" else "', '").join(ev.get("variables", []))
         steps = [
-            _step(ev["function_arn"], secret_id, "has_secret_env",
-                  f"«{ev.get('function_name', finding.attacker)}» funksiyasının mühit dəyişəni "
-                  f"«{names}» potensial sirr adlandırır (dəyərlər göstərilmir)"),
+            _step(ev["function_arn"], secret_id, "has_secret_env", pick(
+                f"«{ev.get('function_name', finding.attacker)}» funksiyasının mühit dəyişəni "
+                f"«{names}» potensial sirr adlandırır (dəyərlər göstərilmir)",
+                f"The '{ev.get('function_name', finding.attacker)}' function's environment "
+                f"variable '{names}' looks like a potential secret (values are not shown)",
+            )),
         ]
     elif finding.rule_id == "S3-PUBLIC-BUCKET":
         exposure_id = f"exposure:{fid}"
-        extra_nodes.append({"id": exposure_id, "label": "İctimai giriş", "kind": "permission", "admin": False})
+        extra_nodes.append({"id": exposure_id, "label": pick("İctimai giriş", "Public access"), "kind": "permission", "admin": False})
         reasons = "; ".join(ev.get("reasons", []))
         steps = [
-            _step(ev["bucket_arn"], exposure_id, "public_access",
-                  f"«{ev.get('bucket', finding.attacker)}» bucket-i ictimai ola bilər: {reasons}"),
+            _step(ev["bucket_arn"], exposure_id, "public_access", pick(
+                f"«{ev.get('bucket', finding.attacker)}» bucket-i ictimai ola bilər: {reasons}",
+                f"The '{ev.get('bucket', finding.attacker)}' bucket may be public: {reasons}",
+            )),
         ]
     elif finding.rule_id == "EC2-IMDSV1":
         exposure_id = f"exposure:{fid}"
         extra_nodes.append({"id": exposure_id, "label": "IMDSv1", "kind": "permission", "admin": False})
         steps = [
-            _step(ev["instance_id"], exposure_id, "imdsv1_enabled",
-                  f"«{ev.get('instance_id')}» instansında HttpTokens=optional: IMDSv1 aktivdir, "
-                  "SSRF ilə instans rolunun açarları oğurlana bilər"),
+            _step(ev["instance_id"], exposure_id, "imdsv1_enabled", pick(
+                f"«{ev.get('instance_id')}» instansında HttpTokens=optional: IMDSv1 aktivdir, "
+                "SSRF ilə instans rolunun açarları oğurlana bilər",
+                f"Instance '{ev.get('instance_id')}' has HttpTokens=optional: IMDSv1 is active, "
+                "an SSRF could steal the instance role's credentials",
+            )),
         ]
     elif finding.rule_id == "ASSUME-ROLE-CHAIN":
         # Replay is the real detected path: every hop (assume, code update,
@@ -136,9 +173,14 @@ def finding_view(account: Account, finding: Finding, index: int) -> tuple[dict, 
     else:
         extra_nodes.append({"id": perm_id, "label": finding.path[1], "kind": "permission", "admin": False})
         steps = [
-            _step(attacker_arn, perm_id, "has_permission",
-                  f"«{finding.attacker}» {finding.path[1]} əməliyyatını icra edir"),
-            _step(perm_id, OUTCOME_ID, "escalates", "Administrator hüququ əldə olunur"),
+            _step(attacker_arn, perm_id, "has_permission", pick(
+                f"«{finding.attacker}» {finding.path[1]} əməliyyatını icra edir",
+                f"'{finding.attacker}' can perform the {finding.path[1]} operation",
+            )),
+            _step(perm_id, OUTCOME_ID, "escalates", pick(
+                "Administrator hüququ əldə olunur",
+                "Administrator privileges are obtained",
+            )),
         ]
 
     view = asdict(finding)
@@ -173,7 +215,7 @@ def _graph_view(graph, finding_views: list[dict], extra_nodes: list[dict]) -> di
         }
 
     if finding_views:
-        nodes[OUTCOME_ID] = {"id": OUTCOME_ID, "label": "Administrator", "kind": "outcome", "admin": True}
+        nodes[OUTCOME_ID] = {"id": OUTCOME_ID, "label": pick("Administrator", "Administrator"), "kind": "outcome", "admin": True}
         for node in extra_nodes:
             nodes[node["id"]] = node
         for fv in finding_views:

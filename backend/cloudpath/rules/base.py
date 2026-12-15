@@ -2,13 +2,21 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from ..i18n import pick
 from ..parser import Principal
 
-# Appended to every recommendation that mentions the explicit-Deny guardrail.
-GUARDRAIL_CAVEAT = (
+_GUARDRAIL_CAVEAT_AZ = (
     " Diqqət: açıq Deny həmin hesabın qanuni işini (məsələn, CI/deploy prosesini) də "
     "dayandıra bilər; tətbiq etməzdən əvvəl hesabın real istifadəsini yoxlayın."
 )
+_GUARDRAIL_CAVEAT_EN = (
+    " Note: an explicit Deny can also break legitimate work on that account "
+    "(e.g. a CI/deploy pipeline); verify real usage before applying it."
+)
+
+
+def guardrail_caveat() -> str:
+    return pick(_GUARDRAIL_CAVEAT_AZ, _GUARDRAIL_CAVEAT_EN)
 
 
 @dataclass
@@ -45,5 +53,8 @@ def grant_sources(principal: Principal, action: str, resource: str | None = None
 def pretty_source(source: str) -> str:
     """'managed:AdministratorAccess' -> 'AdministratorAccess (managed siyasət)'."""
     kind, _, name = source.partition(":")
-    label = {"managed": "managed siyasət", "inline": "inline siyasət"}.get(kind, kind)
+    label = pick(
+        {"managed": "managed siyasət", "inline": "inline siyasət"}.get(kind, kind),
+        {"managed": "managed policy", "inline": "inline policy"}.get(kind, kind),
+    )
     return f"{name} ({label})"

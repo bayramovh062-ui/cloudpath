@@ -10,6 +10,8 @@ import ipaddress
 import re
 from urllib.parse import ParseResult, urlparse
 
+from cloudpath.i18n import pick
+
 from .brands import BRANDS
 
 SUSPICIOUS_TLDS = {"xyz", "top", "click", "tk", "ml", "ga", "cf", "gq", "zip", "mov", "icu", "buzz", "rest", "cfd", "sbs"}
@@ -25,11 +27,14 @@ DANGER, SUSPICIOUS = 60, 30
 def parse(url: str) -> ParseResult:
     parsed = urlparse(url.strip())
     if parsed.scheme not in ("http", "https") or not parsed.hostname:
-        raise ValueError("Link http:// və ya https:// ilə başlamalı və düzgün ünvan olmalıdır.")
+        raise ValueError(pick(
+            "Link http:// və ya https:// ilə başlamalı və düzgün ünvan olmalıdır.",
+            "The link must start with http:// or https:// and be a valid address.",
+        ))
     try:
         parsed.port
     except ValueError:
-        raise ValueError("Linkdəki port səhvdir.") from None
+        raise ValueError(pick("Linkdəki port səhvdir.", "The port in the link is invalid.")) from None
     return parsed
 
 
@@ -104,51 +109,60 @@ def analyze_url(url: str, *, chain: list[str] | None = None,
 
     if ip:
         score += 40
-        struct.append(("ünvan ad yox, IP rəqəmləridir", True))
+        struct.append((pick("ünvan ad yox, IP rəqəmləridir", "the address is an IP, not a name"), True))
     if "@" in p.netloc:
         score += 30
-        struct.append(("ünvanda «@» işarəsi var, əsl sayt gizlədilir", True))
+        struct.append((pick("ünvanda «@» işarəsi var, əsl sayt gizlədilir",
+                            "the address contains '@' hiding the real site"), True))
     if any(label.startswith("xn--") for label in labels):
         score += 30
-        struct.append(("ünvanda oxşar görünən xüsusi simvollar var (punycode)", True))
+        struct.append((pick("ünvanda oxşar görünən xüsusi simvollar var (punycode)",
+                            "the address contains look-alike special characters (punycode)"), True))
     if not ip and labels[-1] in SUSPICIOUS_TLDS:
         score += 10
-        struct.append((f"«.{labels[-1]}» şəkilçisi saxta saytlarda tez-tez işlənir", False))
+        struct.append((pick(f"«.{labels[-1]}» şəkilçisi saxta saytlarda tez-tez işlənir",
+                            f"the '.{labels[-1]}' suffix is frequently used by fake sites"), False))
     if reg in SHORTENERS:
         score += 30  # destination is hidden, so offline we can never call a shortener safe
-        struct.append(("link qısaldıcıdır, əsl ünvan gizlədilir və offline yoxlanıla bilmir", False))
+        struct.append((pick("link qısaldıcıdır, əsl ünvan gizlədilir və offline yoxlanıla bilmir",
+                            "the link is a shortener: the real address is hidden and cannot be checked offline"), False))
     if p.scheme == "http":
         score += 10
-        struct.append(("bağlantı şifrələnməyib (http)", False))
+        struct.append((pick("bağlantı şifrələnməyib (http)", "the connection is not encrypted (http)"), False))
     subs = [] if ip else [s for s in labels[: len(labels) - len(reg.split("."))] if s != "www"]
     if len(subs) >= 3 or host.count("-") >= 3:
         score += 10
-        struct.append(("ünvan qeyri-adi dərəcədə uzun və mürəkkəbdir", False))
+        struct.append((pick("ünvan qeyri-adi dərəcədə uzun və mürəkkəbdir",
+                            "the address is unusually long and complex"), False))
     haystack = (host + p.path).lower()
     word = next((k for k in KEYWORDS if k in haystack), None)
     if word:
         score += 10
-        struct.append((f"ünvanda «{word}» kimi giriş sözü var", False))
+        struct.append((pick(f"ünvanda «{word}» kimi giriş sözü var",
+                            f"the address contains the keyword '{word}'"), False))
     reasons += [text for text, _ in struct]
 
     brand = None if ip else brand_match(host)
     if brand:
         score += 45
-        reasons.insert(0, f"«{brand}» brendini təqlid edir, amma onun rəsmi domeni deyil")
+        reasons.insert(0, pick(f"«{brand}» brendini təqlid edir, amma onun rəsmi domeni deyil",
+                               f"imitates the '{brand}' brand but is not its official domain"))
 
     if domain_age_days is not None and domain_age_days < 90:
         score += 35 if domain_age_days < 30 else 20
-        reasons.append(f"domen cəmi {domain_age_days} gün əvvəl yaradılıb")
+        reasons.append(pick(f"domen cəmi {domain_age_days} gün əvvəl yaradılıb",
+                            f"the domain was registered only {domain_age_days} days ago"))
 
     private_static = bool(ip and not ip.is_global)
     if blocked or private_static:
         score += 50
-        reasons.append("link daxili/qeyri-ictimai şəbəkə ünvanına çıxır")
+        reasons.append(pick("link daxili/qeyri-ictimai şəbəkə ünvanına çıxır",
+                            "the link points to an internal/non-public network address"))
 
     hops = len(chain) - 1 if chain else 0
     if hops >= 3:
         score += 10
-        reasons.append(f"link {hops} dəfə yönləndirilir")
+        reasons.append(pick(f"link {hops} dəfə yönləndirilir", f"the link redirects {hops} times"))
 
     score = min(100, score)
     verdict = "danger" if score >= DANGER else ("suspicious" if score >= SUSPICIOUS else "safe")
@@ -156,40 +170,53 @@ def analyze_url(url: str, *, chain: list[str] | None = None,
     # Checklist shown in the UI
     checks = []
     if chain is None:
-        checks.append({"label": "Yönləndirmə zənciri: yoxlanmadı (offline rejim)", "status": "skip"})
+        checks.append({"label": pick("Yönləndirmə zənciri: yoxlanmadı (offline rejim)",
+                                    "Redirect chain: not checked (offline mode)"), "status": "skip"})
     else:
-        text = "yönləndirmə yoxdur" if hops == 0 else f"{hops} sıçrayış"
-        checks.append({"label": f"Yönləndirmə zənciri: {text}",
+        text = pick("yönləndirmə yoxdur", "no redirects") if hops == 0 else pick(f"{hops} sıçrayış", f"{hops} hops")
+        checks.append({"label": pick(f"Yönləndirmə zənciri: {text}", f"Redirect chain: {text}"),
                        "status": "ok" if hops <= 1 else ("warn" if hops < 4 else "bad")})
     if domain_age_days is None:
-        checks.append({"label": "Domen yaşı: məlum deyil (offline rejim və ya sorğu uğursuz)", "status": "skip"})
+        checks.append({"label": pick("Domen yaşı: məlum deyil (offline rejim və ya sorğu uğursuz)",
+                                    "Domain age: unknown (offline mode or request failed)"), "status": "skip"})
     else:
         status = "bad" if domain_age_days < 30 else ("warn" if domain_age_days < 90 else "ok")
-        checks.append({"label": f"Domen yaşı: {domain_age_days} gün əvvəl yaradılıb", "status": status})
+        checks.append({"label": pick(f"Domen yaşı: {domain_age_days} gün əvvəl yaradılıb",
+                                    f"Domain age: registered {domain_age_days} days ago"), "status": status})
     if brand:
-        checks.append({"label": f"Brend təqlidi: «{brand}» brendinə bənzəyir, rəsmi domen deyil", "status": "bad"})
+        checks.append({"label": pick(f"Brend təqlidi: «{brand}» brendinə bənzəyir, rəsmi domen deyil",
+                                    f"Brand impersonation: looks like '{brand}' but is not the official domain"), "status": "bad"})
     else:
-        checks.append({"label": "Brend təqlidi: aşkarlanmadı", "status": "ok"})
+        checks.append({"label": pick("Brend təqlidi: aşkarlanmadı", "Brand impersonation: not detected"), "status": "ok"})
     if blocked or private_static:
-        checks.append({"label": "Daxili IP-yə yönləndirmə: var (sorğu bloklandı)", "status": "bad"})
+        checks.append({"label": pick("Daxili IP-yə yönləndirmə: var (sorğu bloklandı)",
+                                    "Redirect to internal IP: yes (request blocked)"), "status": "bad"})
     elif chain is not None:
-        checks.append({"label": "Daxili IP-yə yönləndirmə: yoxdur", "status": "ok"})
+        checks.append({"label": pick("Daxili IP-yə yönləndirmə: yoxdur", "Redirect to internal IP: none"), "status": "ok"})
     else:
-        checks.append({"label": "Daxili IP-yə yönləndirmə: yoxlanmadı (offline rejim)", "status": "skip"})
+        checks.append({"label": pick("Daxili IP-yə yönləndirmə: yoxlanmadı (offline rejim)",
+                                    "Redirect to internal IP: not checked (offline mode)"), "status": "skip"})
     if struct:
-        checks.append({"label": "Ünvan quruluşu: " + "; ".join(t for t, _ in struct),
+        checks.append({"label": pick("Ünvan quruluşu: ", "Address structure: ") + "; ".join(t for t, _ in struct),
                        "status": "bad" if any(s for _, s in struct) else "warn"})
     else:
-        checks.append({"label": "Ünvan quruluşu: şübhəli əlamət yoxdur", "status": "ok"})
+        checks.append({"label": pick("Ünvan quruluşu: şübhəli əlamət yoxdur", "Address structure: no suspicious signs"), "status": "ok"})
 
     if verdict == "safe":
-        explanation = ("Güclü təhlükə əlaməti tapılmadı. Bu, linkin tam etibarlı olduğunu göstərmir: "
-                       "yalnız ünvanın quruluşu və bilinən əlamətlər yoxlanıb.")
+        explanation = pick(
+            "Güclü təhlükə əlaməti tapılmadı. Bu, linkin tam etibarlı olduğunu göstərmir: "
+            "yalnız ünvanın quruluşu və bilinən əlamətlər yoxlanıb.",
+            "No strong threat indicators found. This does not mean the link is fully "
+            "trustworthy: only the address structure and known indicators were checked.",
+        )
     elif verdict == "suspicious":
-        explanation = f"Link şübhəlidir: {'; '.join(reasons)}. Əmin olmayana qədər açmayın və parol daxil etməyin."
+        explanation = pick(f"Link şübhəlidir: {'; '.join(reasons)}. Əmin olmayana qədər açmayın və parol daxil etməyin.",
+                           f"The link is suspicious: {'; '.join(reasons)}. Do not open it or enter a password until you are sure.")
     else:
-        explanation = (f"Bu link etibarlı görünmür: {'; '.join(reasons)}. "
-                       "Səhifəni açmayın və heç bir məlumat daxil etməyin.")
+        explanation = pick(f"Bu link etibarlı görünmür: {'; '.join(reasons)}. "
+                           "Səhifəni açmayın və heç bir məlumat daxil etməyin.",
+                           f"This link does not look trustworthy: {'; '.join(reasons)}. "
+                           "Do not open the page or enter any information.")
 
     chain_view = []
     if chain and len(chain) > 1:

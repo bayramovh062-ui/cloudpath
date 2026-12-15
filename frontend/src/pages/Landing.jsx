@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { call } from "../api.js";
 import { useApp } from "../state.jsx";
+import { usePrefs } from "../i18n.jsx";
 import { Btn, ErrorBox, Icon } from "../components/ui.jsx";
 
 export default function Landing() {
   const { load } = useApp();
+  const { t } = usePrefs();
   const nav = useNavigate();
   const input = useRef();
   const [samples, setSamples] = useState([]);
@@ -34,7 +36,7 @@ export default function Landing() {
       try {
         return JSON.parse(await file.text());
       } catch {
-        throw new Error("Fayl düzgün JSON deyil.");
+        throw new Error(t("err.badJson"));
       }
     });
 
@@ -42,10 +44,10 @@ export default function Landing() {
     <main className="flex-1 max-w-5xl w-full mx-auto px-gutter-xl py-section flex flex-col gap-section">
       <section className="flex flex-col gap-gutter-md max-w-3xl">
         <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
-          Oğurlanmış girişdən bulud hesabının ələ keçirilməsinə qədər yol
+          {t("landing.title")}
         </h1>
         <p className="font-body text-body-lg text-text-secondary">
-          İcazələri lokal backend-də offline analiz edir, düzəliş təklif edir və yolun bağlandığını yenidən yoxlayır.
+          {t("landing.subtitle")}
         </p>
       </section>
 
@@ -60,19 +62,19 @@ export default function Landing() {
         <Icon name="upload_file" size={28} className="text-text-secondary" />
         <div className="flex flex-col gap-gutter-xs">
           <p className="font-title text-title-md text-on-surface-panel">
-            {busy ? "Analiz edilir..." : "IAM JSON faylını bura at"}
+            {busy ? t("landing.analyzing") : t("landing.drop")}
           </p>
-          <p className="font-mono text-mono-sm text-text-secondary">aws iam get-account-authorization-details çıxışı</p>
+          <p className="font-mono text-mono-sm text-text-secondary">aws iam get-account-authorization-details {t("landing.exportHint")}</p>
           <p className="font-label text-label-sm text-warning-text inline-flex items-center gap-gutter-xs justify-center">
-            <Icon name="warning" size={16} />Real AWS açarlarını, secret-ləri və ya canlı hesab ixracını YÜKLƏMƏYİN — yalnız sintetik/test məlumatı istifadə edin.
+            <Icon name="warning" size={16} />{t("landing.uploadWarning")}
           </p>
         </div>
         <input ref={input} type="file" accept=".json,application/json" className="sr-only"
           onChange={(e) => e.target.files[0] && fromFile(e.target.files[0])} />
-        <Btn variant="primary" disabled={busy} onClick={() => input.current.click()}>Fayl seç</Btn>
+        <Btn variant="primary" disabled={busy} onClick={() => input.current.click()}>{t("landing.pickFile")}</Btn>
       </section>
 
-      <section aria-label="Nümunə ssenarilər" className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+      <section aria-label={t("landing.samplesAria")} className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
         {samples.map((s) => (
           <article key={s.id} className="h-full bg-surface-panel border border-border rounded p-gutter-lg flex flex-col justify-between gap-gutter-lg hover:border-border-hover transition-colors duration-state-change">
             <div className="flex flex-col gap-gutter-sm">
@@ -83,7 +85,7 @@ export default function Landing() {
               <p className="font-body text-body-md text-text-secondary">{s.description}</p>
             </div>
             <footer>
-              <Btn disabled={busy} onClick={() => open(() => call(`/samples/${s.id}`))}>Aç</Btn>
+              <Btn disabled={busy} onClick={() => open(() => call(`/samples/${s.id}`))}>{t("landing.open")}</Btn>
             </footer>
           </article>
         ))}
@@ -92,9 +94,7 @@ export default function Landing() {
       <section className="bg-surface-panel border border-border rounded px-gutter-md py-gutter-md flex items-center gap-gutter-sm">
         <Icon name="lock" className="text-text-secondary shrink-0" />
         <p className="font-body text-body-md text-text-secondary">
-          Yalnız oxuma rejimi: alət AWS-ə qoşulmur, heç nə dəyişmir; yüklənən
-          məlumat lokal backend tərəfindən analiz edilir və heç yerdə saxlanmır.
-          Test məlumatları sintetikdir.
+          {t("landing.readonly")}
         </p>
       </section>
     </main>
