@@ -4,7 +4,7 @@ Requires: python-docx, python-pptx, pillow  (pip install python-docx python-pptx
 
 Run from the repo root:  python docs/build_documents.py
 All content describes the actual implementation; numbers come from the real
-rule/test counts (16 rules, 149 tests) and the /results fixtures.
+rule/test counts (16 rules, 198 tests) and the /results fixtures.
 """
 from pathlib import Path
 
@@ -265,7 +265,7 @@ def build_docx(arch_png):
               ["rules/", "16 qayda: Lambda, PassRole (Lambda/EC2), CloudTrail, env-secret/S3/IMDSv1 (manual), AssumeRole, 7 IAM"],
               ["analyze.py", "Bütün qaydaları işlədib tapıntıları qaytarır; CLI: python -m cloudpath.analyze"],
               ["fixes.py", "Guardrail Deny siyasəti yaradır, nüsxəyə tətbiq edir, verify() ilə yenidən analiz"],
-              ["scoring.py", "Risk balı (kritik=10, yüksək=5, orta=2) və risk_score_note"],
+              ["scoring.py", "0–25 aralığında risk balı (xam: kritik=10, yüksək=5, orta=2) və risk_score_note"],
               ["viewmodel.py", "API üçün JSON: tapıntı + replay addımları + qraf görünüşü"],
               ["api.py", "FastAPI: /analyze, /verify, /samples, /results, /qr/check, /qr/decode"],
               ["qrguard/", "Link analizi (analyze.py), brend siyahısı (brands.py), SSRF qoruyucusu (net.py), QR şəkil oxuma (decode.py)"],
@@ -286,7 +286,7 @@ def build_docx(arch_png):
               ["Backend", "Python 3.12, FastAPI, uvicorn, networkx, pydantic"],
               ["Frontend", "React 18, Vite 5, Tailwind CSS, Cytoscape.js, react-router-dom"],
               ["QR-Guard", "Python (urllib, Levenshtein-distance brend müqayisəsi), OpenCV/pyzbar (şəkil decode)"],
-              ["Test", "pytest (149 test), FastAPI TestClient"],
+              ["Test", "pytest (198 test), FastAPI TestClient"],
               ["Sənədlər", "python-docx, python-pptx, Pillow (docs/build_documents.py)"],
           ])
 
@@ -343,9 +343,11 @@ def build_docx(arch_png):
 
     # 12. Risk scoring
     h1(doc, "12. Risk balı")
-    p(doc, "risk_score = kritik×10 + yüksək×5 + orta×2. Bal yalnız alətin qaydalarının "
-         "gördüyü yolları sayır; API summary-də 'rules_checked' (11) və "
-         "'risk_score_note' qaytarılır və UI-da balın altında göstərilir.")
+    p(doc, "risk_score 0–25 aralığındadır və tamreqimlidir. Xam bal = kritik×10 + "
+         "yüksək×5 + orta×2; 15-ə qədər tam, üstü yarı qiymətlə, 35 xalda 25-ə "
+         "doyur. Bal yalnız alətin qaydalarının gördüyü yolları sayır; API "
+         "summary'də 'rules_checked' (16), 'risk_score' və audit üçün 'raw_score' "
+         "qaytarılır və UI-da balın altında izah göstərilir.")
 
     # 13. QR-Guard
     h1(doc, "13. QR-Guard (1-ci qat)")
@@ -356,15 +358,15 @@ def build_docx(arch_png):
 
     # 14. Testlər və nəticələr
     h1(doc, "14. Testlər və nəticələr")
-    p(doc, "pytest: 149/149 keçir. /results endpoint-i sintetik ssenarilər üzrə "
+    p(doc, "pytest: 198/198 keçir. /results endpoint-i sintetik ssenarilər üzrə "
          "canlı ölçmə verir:")
     table(doc,
           ["Ssenari", "Tapılan yol", "Risk əvvəl", "Risk sonra", "Yol bağlandı?"],
           [
               ["A (Lambda privesc)", "1 (LAMBDA-CODE-UPDATE)", "10", "0", "Bəli"],
-              ["B (IAM icazələri)", "3 (PASSROLE-LAMBDA, IAM-PUT-USER-POLICY, IAM-CREATE-ACCESS-KEY)", "25", "0", "Bəli"],
+              ["B (IAM icazələri)", "3 (PASSROLE-LAMBDA, IAM-PUT-USER-POLICY, IAM-CREATE-ACCESS-KEY)", "20", "0", "Bəli"],
               ["C (təmiz)", "0", "0", "0", "Təmiz"],
-              ["D (AssumeRole zənciri)", "2 (LAMBDA-CODE-UPDATE + ASSUME-ROLE-CHAIN)", "20", "0", "Bəli"],
+              ["D (AssumeRole zənciri)", "2 (LAMBDA-CODE-UPDATE + ASSUME-ROLE-CHAIN)", "18", "0", "Bəli"],
               ["E (trust var, icazə yox)", "1 (LAMBDA-CODE-UPDATE); zəncir yox", "10", "0", "Bəli"],
           ])
     p(doc, "QR-Guard test seti: 20/20 benign düzgün, 20/20 şübhəli tutulan, 0 "
@@ -573,13 +575,14 @@ def build_pptx(arch_png):
         "fixes.py hər tapıntıya açıq Deny 'cloudpath-guardrail' siyasəti yaradır",
         "Düzəliş yaddaşdakı nüsxəyə tətbiq olunur — orijinal dəyişmir",
         "verify() eyni analizi yenidən işlədır: yol bağlanır, bal düşür",
-        "Nəticə: 10 → 0 (A), 25 → 0 (B) — sübut edilmiş containment",
+        "Nəticə: 10 → 0 (A), 20 → 0 (B) — sübut edilmiş containment",
         "Xəbərdarlıq: guardrail qanuni işə də təsir edə bilər; daimi həll = icazəni daraltmaq",
     ])
 
     # 11. Risk scoring
-    s = slide_base(prs, "Risk balı", "kritik=10, yüksək=5, orta=2")
+    s = slide_base(prs, "Risk balı", "0–25 aralığı · xam: kritik=10, yüksək=5, orta=2")
     add_bullets(s, [
+        "Bal 0–25 aralığındadır: xam 15-ə qədər tam, üstü yarı qiymətlə, 35 xam = 25",
         "Bal yalnız alətin 16 qaydasının gördüyü yolları sayır",
         "API 'rules_checked' və 'risk_score_note' qaytarır",
         "UI-da balın altında göstərilir: 'bal 0 = yalnız bu qaydalara görə yol yoxdur'",
@@ -603,15 +606,15 @@ def build_pptx(arch_png):
     add_table_slide(s,
                     ["Ssenari", "Tapılan", "Risk əvvəl", "Risk sonra"],
                     [["A — Lambda", "1", "10", "0"],
-                     ["B — IAM", "3", "25", "0"],
+                     ["B — IAM", "3", "20", "0"],
                      ["C — təmiz", "0", "0", "0"],
-                     ["D — AssumeRole", "2", "20", "0"],
+                     ["D — AssumeRole", "2", "18", "0"],
                      ["E — trust only", "1", "10", "0"]],
                     height=2.4, size=16)
     tb = s.shapes.add_textbox(Inches(0.6), Inches(4.6), Inches(12.2), Inches(2.2))
     tf = tb.text_frame; tf.word_wrap = True
     for i, txt in enumerate([
-        "• pytest: 149/149 keçir",
+        "• pytest: 198/198 keçir",
         "• /results endpoint-i hər sorğuda canlı verify() hesablayır",
         "• B ssenarisində düzgün scope-lu istifadəçilər yanlış müsbət vermir",
     ]):

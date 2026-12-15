@@ -23,7 +23,7 @@ One-sentence pitch: *A two-layer defence that covers the whole path from a stole
 2. Assume the attacker got a login anyway. Upload a (synthetic) IAM export to the CloudPath web UI.
 3. The UI shows a graph; a red path highlights `user -> Lambda function -> admin role`, with a plain-language story and the policy that grants it.
 4. **Attack replay:** an animation walks the path step by step.
-5. Press **Fix**: the guardrail is applied, the same analysis runs again, the path disappears and the risk score drops (e.g. 25 -> 0).
+5. Press **Fix**: the guardrail is applied, the same analysis runs again, the path disappears and the risk score drops (e.g. 20 -> 0).
 6. Show the results table over the synthetic scenarios (honest numbers).
 
 ## 4. Honest positioning (do not overclaim)
@@ -55,7 +55,7 @@ cloudpath/
         __init__.py               RULES registry
       analyze.py                  analyze(account) -> findings; CLI: python -m cloudpath.analyze <json> [--verify]
       fixes.py                    fix_policy, apply_fixes, verify (apply guardrails, re-analyse)
-      scoring.py                  risk_score (critical 10, high 5, medium 2)
+      scoring.py                  bounded 0-25 risk_score (raw: critical 10, high 5, medium 2)
     qrguard/                      analyze.py (scoring), brands.py, net.py (live mode, SSRF guard), decode.py (QR image), service.py
   fixtures/                       synthetic IAM exports: scenario A (Lambda path), B (several paths + scoped users that must NOT fire), C (clean)
   tests/                          pytest, 20 tests
@@ -80,7 +80,7 @@ Key semantics (keep consistent):
 
 ## 8. Status and next tasks
 
-Done: parser, graph, 16 rules (incl. LAMBDA-CONFIG-UPDATE, ASSUME-ROLE-CHAIN and the Phase F set), fixes and verification, risk score + note, scenarios A/B/C, FastAPI, frontend (browser-verified), QR-Guard (analysis + QR image decode), tests (149 passing), Phase G UX (filters, JSON/Markdown reports, policy diffs), Phase A hardening, Phase B docs (README, docs/DEMO_SCRIPT.md, docs/RESULTS.md, docs/CloudPath_Project_Document.docx, docs/CloudPath_Presentation.pptx via docs/build_documents.py, docs/VIDEO_STORYBOARD.md). See README status for the exact list.
+Done: parser, graph, 16 rules (incl. LAMBDA-CONFIG-UPDATE, ASSUME-ROLE-CHAIN and the Phase F set), fixes and verification, risk score + note, scenarios A/B/C, FastAPI, frontend (browser-verified), QR-Guard (analysis + QR image decode), tests (198 passing), Phase G UX (filters, JSON/Markdown reports, policy diffs), Phase A hardening, Phase B docs (README, docs/DEMO_SCRIPT.md, docs/RESULTS.md, docs/CloudPath_Project_Document.docx, docs/CloudPath_Presentation.pptx via docs/build_documents.py, docs/VIDEO_STORYBOARD.md). See README status for the exact list.
 
 Next, in order:
 1. DONE: `backend/api.py` (FastAPI) with /analyze, /verify, /samples, /results, /qr/check, /qr/decode.

@@ -85,7 +85,7 @@ def test_analyze_clean_scenario_has_no_outcome_node():
 
 def test_verify_scenario_b():
     data = client.post("/verify", json=sample("scenario_b_iam_permissions")).json()
-    assert data["score_before"] == 25
+    assert data["score_before"] == 20
     assert data["score_after"] == 0
     assert data["paths_removed"] == 3
     assert data["after"]["summary"]["findings"] == 0
@@ -97,7 +97,7 @@ def test_results_table_is_measured_not_hardcoded():
     data = client.get("/results").json()
     rows = {r["id"]: r for r in data["scenarios"]}
     assert rows["scenario_a_lambda_privesc"]["paths"] == 1
-    assert rows["scenario_b_iam_permissions"]["score_before"] == 25
+    assert rows["scenario_b_iam_permissions"]["score_before"] == 20
     # Automatic-remediation scenarios fully close; manual-remediation ones
     # (env secrets, public bucket, IMDSv1) truthfully stay open.
     auto_closed = {
@@ -125,7 +125,7 @@ def test_results_table_is_measured_not_hardcoded():
 def test_analyze_scenario_d_assume_chain():
     data = client.post("/analyze", json=sample("scenario_d_assume_chain")).json()
     assert data["summary"]["findings"] == 2
-    assert data["summary"]["risk_score"] == 20
+    assert data["summary"]["risk_score"] == 18
     assert data["summary"]["rules_checked"] == 16
     by_rule = {f["rule_id"]: f for f in data["findings"]}
     assert set(by_rule) == {"LAMBDA-CODE-UPDATE", "ASSUME-ROLE-CHAIN"}
@@ -147,7 +147,7 @@ def test_analyze_scenario_e_no_chain_without_assume_permission():
 
 def test_verify_scenario_d_blocks_the_chain():
     data = client.post("/verify", json=sample("scenario_d_assume_chain")).json()
-    assert data["score_before"] == 20
+    assert data["score_before"] == 18
     assert data["score_after"] == 0
     assert data["after"]["summary"]["findings"] == 0
     assert data["paths_removed"] == 2

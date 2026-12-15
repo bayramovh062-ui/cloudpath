@@ -281,7 +281,7 @@ def test_manual_findings_never_get_guardrails_or_close():
 
 def test_automatic_remediation_still_works():
     result = verify_raw(load("scenario_b_iam_permissions.json"))
-    assert result["score_before"] == 25
+    assert result["score_before"] == 20
     assert result["score_after"] == 0
     assert len(result["guardrails"]) == 3
 

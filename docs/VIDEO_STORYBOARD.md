@@ -24,7 +24,7 @@ Qeyd: demo tam offline işləyir; `live` rejimi aktivdirsə domen yaşı dəqiql
 | 7 | 1:55–2:25 | `/replay/f1` | Animasiya addımları, progressbar, sürət nəzarəti | 3 addım: kod → rol icrası → admin | «İndi ən vacib hissə: hücum yolu addım-addım animasiya ilə göstərilir.» |
 | 8 | 2:25–2:55 | «Düzəlt və yenidən yoxla» → `/duzelis` | 10 → 0 bal müqayisəsi, guardrail JSON | «1 hücum yolu bağlandı» | «Düzəliş tətbiq olunur və eyni analiz yenidən işlədilir — yol bağlandığı sübut olunur.» |
 | 9 | 2:55–3:10 | `/qr-guard`, «Link yapışdır» | Şübhəli link + «Yoxla» | Risk balı, «Açma!» qərarı, izah | «Birinci qat: QR linki səhifəni açmadan yoxlanılır.» |
-| 10 | 3:10–3:25 | `/netice` | Ssenari cədvəli + QR nəticələri | A=10→0, B=25→0, C=təmiz | «Yekun: yol tapılır, izah edilir, düzəldilir və sübut edilir. Təşəkkürlər!» |
+| 10 | 3:10–3:25 | `/netice` | Ssenari cədvəli + QR nəticələri | A=10→0, B=20→0, C=təmiz | «Yekun: yol tapılır, izah edilir, düzəldilir və sübut edilir. Təşəkkürlər!» |
 
 **Transition təklifləri:** Səhifə keçidlərində 0.5s fade; hər səhnə üçün altyazı
 sözü ekranın alt hissəsində; ssenari 9 (B/C ssenariləri) vaxt qalsa əlavə olunur.

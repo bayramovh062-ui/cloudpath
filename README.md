@@ -35,7 +35,7 @@ CloudPath tam AWS IAM avtorizasiya simulatoru **deyil** və hər mümkün imtiya
 2. **Hücum qrafı** (`cloudpath/graph.py`): principal → Lambda funksiyası (`can_update_code`) → icra rolu (`runs_as`) istiqamətində şəbəkə qurulur.
 3. **Qaydalar** (`cloudpath/rules/`): 16 qayda — 2 Lambda qaydası (`LAMBDA-CODE-UPDATE`, `LAMBDA-CONFIG-UPDATE`), `PASSROLE-LAMBDA`, `PASSROLE-EC2` (PassRole+RunInstances, yalnız EC2-yə etibar edən rollar), `CLOUDTRAIL-EVASION` (StopLogging/DeleteTrail — monitorinq pozuntusu, admin yüksəlməsi deyil), `LAMBDA-ENV-SECRETS`, `S3-PUBLIC-BUCKET`, `EC2-IMDSV1` (son üçü **manual remediation**: avtomatik Deny ilə bağlanmır), `ASSUME-ROLE-CHAIN` (çoxaddımlı rol götürmə zəncirləri) və 7 data-driven IAM icazə qaydası.
 4. **Tapıntılar**: hər biri Azərbaycan dilində hekayə, tövsiyə, sübut (`evidence`) və maşın üçün düzəliş təsviri (`fix`) daşıyır.
-5. **Risk balı** (`cloudpath/scoring.py`): kritik = 10, yüksək = 5, orta = 2. Bal yalnız tapılan yolları sayır.
+5. **Risk balı** (`cloudpath/scoring.py`): 0–25 aralığında, həmişə tamreqimlidir. Xam bal = kritik×10 + yüksək×5 + orta×2; 15-ə qədər xallar tam sayılır, 15-dən yuxarısı yarı qiymətlə, 35 xalda 25-ə doyur. Bal yalnız tapılan yolları sayır; `summary.raw_score` xam dəyəri audit üçün saxlayır.
 6. **Düzəliş və yoxlama** (`cloudpath/fixes.py`): hər tapıntı üçün `cloudpath-guardrail` adlı açıq Deny inline siyasəti yaradılır, yaddaşdakı nüsxəyə tətbiq olunur və **eyni analiz yenidən işlədilir** — yolun bağlandığı və balın düşdüyü sübut olunur.
 
 ## Quraşdırma və işə salmaq
@@ -75,7 +75,7 @@ ALLOW_LIVE=1 uvicorn api:app --port 8000
 - [x] Repo strukturu, IAM parser, hücum qrafı
 - [x] 16 qayda: Lambda (2), `PASSROLE-LAMBDA`, `PASSROLE-EC2`, `CLOUDTRAIL-EVASION`, `LAMBDA-ENV-SECRETS`, `S3-PUBLIC-BUCKET`, `EC2-IMDSV1`, `ASSUME-ROLE-CHAIN`, 7 IAM icazə qaydası
 - [x] Düzəliş generatoru, düzəlişdən sonra yenidən yoxlama, risk balı
-- [x] Sintetik ssenarilər A–O (149 test keçir)
+- [x] Sintetik ssenarilər A–Q (198 test keçir)
 - [x] FastAPI (`/analyze`, `/verify`, `/samples`, `/results`, `/report` (JSON/MD ixrac), `/qr/check`, `/qr/decode`), testlər `tests/test_api.py`
 - [x] Frontend (Stitch dizaynı əsasında): yükləmə, analiz paneli, hücum təkrarı, düzəliş nəticəsi, nəticələr cədvəli, QR-Guard səhifəsi — brauzerdə yoxlanıb
 - [x] Tapıntı UX-i: hesab (attacker) + severity filtrləri, qruplaşdırma, JSON/Markdown hesabat ixracı (filtrlər hesabatda göstərilir), guardrail-lər üçün əvvəl/sonra siyasət fərqi, "Qalan tapıntılar" bölməsi

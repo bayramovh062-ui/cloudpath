@@ -44,7 +44,7 @@ def test_scenario_c_is_clean():
 
 def test_verify_scenario_b_removes_all_paths():
     result = verify(raw("scenario_b_iam_permissions.json"))
-    assert result["score_before"] == 25  # 2 critical (10) + 1 high (5)
+    assert result["score_before"] == 20  # raw 25 -> bounded score 20
     assert result["after"] == []
     assert result["score_after"] == 0
 

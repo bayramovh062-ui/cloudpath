@@ -107,7 +107,7 @@ localhost:5173 açıq olsun.
 - **Səhifə:** `/analiz`-dən çıxıb ana səhifədə «D» ssenarisini açın (AssumeRole zənciri).
 - **Gözlənilən:** 2 tapıntı — «deploy-user» istifadəçisi deploy rolunu assume edir,
   funksiya admin rolu ilə işləyir; risk balı 10 → 0.
-- **Əlavə (istəyə bağlı):** «B» — 3 tapıntı, 25 → 0; «J» və ya «L» — manual
+- **Əlavə (istəyə bağlı):** «B» — 3 tapıntı, 20 → 0; «J» və ya «L» — manual
   remediation nümunəsi: «Düzəlt» basıldıqda tapıntı açıq qalır, uydurma Deny
   tətbiq olunmur; «C» təmiz çıxmalıdır.
 - **Replik:**

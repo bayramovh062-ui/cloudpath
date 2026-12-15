@@ -5,7 +5,7 @@ Mənbə: `GET /results` endpoint-i — bütün rəqəmlər hər sorğuda canlı
 `fixtures/scenario_*.json` (hamısı sintetikdir, `_meta.synthetic: true`).
 Əlavə kimi `fixtures/qr_links.json` üzərində QR-Guard offline analizi ölçülüb.
 
-Testlər: `pytest` — **149/149 keçir** (bu sənəd yazıldığı anda).
+Testlər: `pytest` — **198/198 keçir** (bu sənəd yazıldığı anda).
 Qayda sayı: **16** (`RULE_COUNT`: 2 Lambda qaydası + `PASSROLE-LAMBDA` +
 `PASSROLE-EC2` + `CLOUDTRAIL-EVASION` + `LAMBDA-ENV-SECRETS` +
 `S3-PUBLIC-BUCKET` + `EC2-IMDSV1` + `ASSUME-ROLE-CHAIN` + 7 IAM icazə qaydası).
@@ -17,9 +17,9 @@ Gözlənilən nəticələr fixture-lərin `_meta.expected_findings` sahəsində 
 | Ssenari | Tapılan yol (findings) | Risk əvvəl | Risk sonra | Yol bağlandı? | Yalançı müsbət | Buraxılmış |
 |---|---|---|---|---|---|---|
 | A — Lambda privesc | 1: `LAMBDA-CODE-UPDATE` (dev-ali → report-generator → lambda-admin-role) | 10 | 0 | Bəli | 0 | 0 |
-| B — IAM icazələri | 3: `PASSROLE-LAMBDA` (dev-kamran), `IAM-PUT-USER-POLICY` (dev-nigar), `IAM-CREATE-ACCESS-KEY` (ops-farid) | 25 | 0 | Bəli | 0 | 0 |
+| B — IAM icazələri | 3: `PASSROLE-LAMBDA` (dev-kamran), `IAM-PUT-USER-POLICY` (dev-nigar), `IAM-CREATE-ACCESS-KEY` (ops-farid) | 20 | 0 | Bəli | 0 | 0 |
 | C — Təmiz hesab | 0 | 0 | 0 | Təmiz | 0 | 0 |
-| D — AssumeRole zənciri | 2: `LAMBDA-CODE-UPDATE` (deploy-role), `ASSUME-ROLE-CHAIN` (deploy-user → deploy-role → report-generator → lambda-admin-role) | 20 | 0 | Bəli | 0 | 0 |
+| D — AssumeRole zənciri | 2: `LAMBDA-CODE-UPDATE` (deploy-role), `ASSUME-ROLE-CHAIN` (deploy-user → deploy-role → report-generator → lambda-admin-role) | 18 | 0 | Bəli | 0 | 0 |
 | E — Trust var, icazə yox | 1: `LAMBDA-CODE-UPDATE` (deploy-role); zəncir YOX | 10 | 0 | Bəli | 0 | 0 |
 | F — PassRole+EC2 | 1: `PASSROLE-EC2` (deploy-ci → ec2-admin-role, EC2 trust) | 10 | 0 | Bəli | 0 | 0 |
 | G — PassRole, EC2 trust yox | 0 (rol yalnız lambda-ya etibar edir) | 0 | 0 | Təmiz | 0 | 0 |
@@ -30,8 +30,15 @@ Gözlənilən nəticələr fixture-lərin `_meta.expected_findings` sahəsində 
 | L — S3 public | 2: `S3-PUBLIC-BUCKET` (public-assets PAB sönülü, open-logs ictimai politika) | 10 | 10 | Manual — bağlanmır | 0 | 0 |
 | N — IMDSv1 | 1: `EC2-IMDSV1` (i-0aaa111, HttpTokens=optional) | 5 | 5 | Manual — bağlanmır | 0 | 0 |
 | O — IMDSv2/missing | 0 (required + MetadataOptions yoxdur) | 0 | 0 | Təmiz | 0 | 0 |
+| P — PassRole+EC2 scoped | 1: `PASSROLE-EC2` (resurs-scoped RunInstances grantləri) | 10 | 0 | Bəli | 0 | 0 |
+| Q — PassRole+EC2 partial | 0 (launch üçün lazım olan resurs tipləri natamam) | 0 | 0 | Təmiz | 0 | 0 |
 
-Risk balı çəkisi: kritik = 10, yüksək = 5, orta = 2.
+Risk balı 0–25 aralığındadır və həmişə tamreqimlidir. Xam çəkilər: kritik =
+10, yüksək = 5, orta = 2; 15-ə qədər xallar tam sayılır, 15-dən yuxarısı yarı
+qiymətlədir, 35 xalda 25-ə doyur (məsələn, xam 25 → 20, xam 30 → 23).
+Göstərilən bal monoton qeyri-azalandır; yuvarlaqlaşdırma və ya doyma üzündən
+fərqli xam ballar bərabər bal verə bilər. Xam bal `summary.raw_score`-da
+saxlanılır.
 
 Qeyd (Phase F): J, L və N ssenarilərində `verify()` qəsdən balı sıfırlamır —
 bu tapıntılar **manual remediation**-dir (Lambda env dəyişikliyi, bucket

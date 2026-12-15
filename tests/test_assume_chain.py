@@ -98,7 +98,7 @@ def test_assume_permission_on_wrong_resource_no_chain():
 def test_verify_blocks_the_real_path():
     result = verify(raw("scenario_d_assume_chain.json"))
     assert {f.rule_id for f in result["before"]} == {"LAMBDA-CODE-UPDATE", "ASSUME-ROLE-CHAIN"}
-    assert result["score_before"] == 20
+    assert result["score_before"] == 18
     assert result["after"] == []
     assert result["score_after"] == 0
     # The guardrail must be a real Deny on sts:AssumeRole for deploy-user,

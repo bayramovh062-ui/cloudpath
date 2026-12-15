@@ -19,7 +19,7 @@ Bazarda oxşar alətlər var (Prowler, PMapper, Cloudsplaining, cloud-audit və 
 - [x] Hücum qrafı (networkx)
 - [x] 16 qayda: 2 Lambda, PASSROLE-LAMBDA, PASSROLE-EC2, CLOUDTRAIL-EVASION, LAMBDA-ENV-SECRETS, S3-PUBLIC-BUCKET, EC2-IMDSV1 (3-ü manual), ASSUME-ROLE-CHAIN, 7 data-driven IAM qaydası
 - [x] Düzəliş generatoru (açıq Deny siyasəti), düzəlişi tətbiq edib yenidən yoxlama (`fixes.verify`), risk balı + `risk_score_note`
-- [x] Sintetik ssenarilər A–O və 149 test
+- [x] Sintetik ssenarilər A–Q və 198 test
 - [x] CLI: `python -m cloudpath.analyze <json> [--verify]`
 - [x] FastAPI: `/analyze`, `/verify`, `/samples`, `/results`, `/qr/check`, `/qr/decode`; CORS, `ALLOW_LIVE`
 - [x] Frontend (React + Cytoscape.js): JSON yüklə, qraf, tapıntı kartları, "Düzəlt", əvvəl/sonra, hücum təkrarı animasiyası, filtr/qruplaşdırma, JSON+MD hesabat, siyasət fərqi, özünü hosting edən şriftlər (tam offline) — brauzerdə yoxlanıb

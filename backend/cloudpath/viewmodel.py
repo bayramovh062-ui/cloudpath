@@ -16,7 +16,7 @@ from .i18n import lang, pick
 from .policy_diff import diff_policies
 from .rules import RULE_COUNT
 from .rules.base import Finding
-from .scoring import risk_score, risk_score_note
+from .scoring import raw_score, risk_score, risk_score_note
 
 OUTCOME_ID = "outcome:admin"
 
@@ -252,6 +252,7 @@ def analyze_raw(raw: dict) -> dict:
             "findings": len(findings),
             "by_severity": by_severity,
             "risk_score": risk_score(findings),
+            "raw_score": raw_score(findings),
             "rules_checked": RULE_COUNT,
             "risk_score_note": risk_score_note(RULE_COUNT),
         },
