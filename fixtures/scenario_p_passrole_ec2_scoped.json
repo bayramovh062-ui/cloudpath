@@ -1,0 +1,91 @@
+{
+  "_meta": {
+    "synthetic": true,
+    "scenario": "P",
+    "description": "Synthetic account: a deploy user holds ec2:RunInstances scoped to the per-resource-type ARNs a standard launch needs (instance, image, subnet, security-group, volume, network-interface) plus iam:PassRole on an administrator role that trusts ec2.amazonaws.com. Resource-scoped grants are sufficient for the PassRole+RunInstances path. No real accounts, keys or data.",
+    "expected_findings": [
+      "deploy-scoped: PASSROLE-EC2"
+    ],
+    "expected_total": 1
+  },
+  "UserDetailList": [
+    {
+      "UserName": "deploy-scoped",
+      "UserId": "AIDADEPL0YSC0PED",
+      "Arn": "arn:aws:iam::111122223333:user/deploy-scoped",
+      "Path": "/",
+      "CreateDate": "2026-01-01T00:00:00+00:00",
+      "PasswordLastUsed": "2026-01-02T00:00:00+00:00",
+      "GroupList": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "ScopedLaunchPermissions",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "LaunchWithPrivilegedRole",
+                "Effect": "Allow",
+                "Action": [
+                  "iam:PassRole",
+                  "ec2:RunInstances"
+                ],
+                "Resource": [
+                  "arn:aws:iam::111122223333:role/scoped-admin-role",
+                  "arn:aws:ec2:*:111122223333:instance/*",
+                  "arn:aws:ec2:*:111122223333:image/*",
+                  "arn:aws:ec2:*:111122223333:subnet/*",
+                  "arn:aws:ec2:*:111122223333:security-group/*",
+                  "arn:aws:ec2:*:111122223333:volume/*",
+                  "arn:aws:ec2:*:111122223333:network-interface/*"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "AttachedManagedPolicies": []
+    }
+  ],
+  "GroupDetailList": [],
+  "RoleDetailList": [
+    {
+      "RoleName": "scoped-admin-role",
+      "RoleId": "AROASC0PED0000001",
+      "Arn": "arn:aws:iam::111122223333:role/scoped-admin-role",
+      "Path": "/",
+      "CreateDate": "2026-01-01T00:00:00+00:00",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ec2.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "RolePolicyList": [
+        {
+          "PolicyName": "ScopedRoleAdmin",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "AttachedManagedPolicies": []
+    }
+  ],
+  "Policies": [],
+  "InstanceProfileList": [],
+  "IsTruncated": false
+}

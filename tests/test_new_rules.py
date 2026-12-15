@@ -65,6 +65,57 @@ def test_passrole_ec2_silent_when_role_not_admin():
     assert not any(f["rule_id"] == "PASSROLE-EC2" for f in data["findings"])
 
 
+def test_passrole_ec2_scoped_resource_grant():
+    """RunInstances scoped to the per-type ARNs a launch needs still counts."""
+    data = analyze("scenario_p_passrole_ec2_scoped.json")
+    assert data["summary"]["findings"] == 1
+    f = data["findings"][0]
+    assert f["rule_id"] == "PASSROLE-EC2"
+    assert f["attacker"] == "deploy-scoped"
+    assert "scoped-admin-role" in f["evidence"]["role_arns"][0]
+    assert f["replay"]
+
+
+def test_passrole_ec2_partial_resource_grant_is_silent():
+    """A grant missing launch resource types cannot actually launch: no finding."""
+    data = analyze("scenario_q_passrole_ec2_partial.json")
+    assert data["summary"]["findings"] == 0
+    assert not any(f["rule_id"] == "PASSROLE-EC2" for f in data["findings"])
+
+
+def test_passrole_ec2_rejects_wrong_account_and_instance_arns():
+    """RunInstances on another account's ARNs or on specific instances only
+    does not satisfy the launch check."""
+    from cloudpath.rules.passrole_ec2 import _LAUNCH_TYPES, _pattern_covers_type
+
+    acct = "111122223333"
+    # other account -> no
+    assert not _pattern_covers_type(
+        "arn:aws:ec2:*:999999999999:instance/*", "instance", acct
+    )
+    # specific instance, not a launchable type pattern -> no
+    assert not _pattern_covers_type(
+        "arn:aws:ec2:*:111122223333:instance/i-0abc123", "instance", acct
+    )
+    # own account, type wildcard -> yes
+    assert _pattern_covers_type(
+        "arn:aws:ec2:eu-west-1:111122223333:instance/*", "instance", acct
+    )
+    # bare wildcard -> yes
+    assert _pattern_covers_type("*", "instance", acct)
+    assert len(_LAUNCH_TYPES) == 6
+
+
+def test_ec2_service_trust_is_not_user_assumable():
+    """A role trusting ec2.amazonaws.com must not be assumable by IAM users."""
+    account = build_account(load("scenario_f_passrole_ec2.json"))
+    role = account.roles["ec2-admin-role"]
+    user = account.users["deploy-ci"]
+    assert "ec2.amazonaws.com" in role.trusted
+    assert account.can_assume(user, role) is None
+    assert account.trust_mode(user, role) is None
+
+
 # ---------- CLOUDTRAIL-EVASION ----------
 
 def test_cloudtrail_evasion_detects_both_actions():

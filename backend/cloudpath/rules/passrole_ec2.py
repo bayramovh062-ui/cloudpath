@@ -8,12 +8,84 @@ trust EC2 cannot be used this way, so the trust check is mandatory.
 """
 from __future__ import annotations
 
+from fnmatch import fnmatchcase
+
 from ..i18n import lang, pick
-from ..parser import Account
+from ..parser import Account, Principal, Statement
 from .base import guardrail_caveat, Finding, grant_sources, pretty_source
 
 RULE_ID = "PASSROLE-EC2"
 EC2_SERVICE = "ec2.amazonaws.com"
+
+# Resource types AWS evaluates for a standard ec2:RunInstances launch.
+# A scoped grant (e.g. instance/*, image/*, ...) is enough — the action does
+# not need Resource "*". Requiring every type keeps the check conservative:
+# a grant covering only some of them cannot actually launch an instance.
+_LAUNCH_TYPES = (
+    "instance",
+    "image",
+    "subnet",
+    "security-group",
+    "volume",
+    "network-interface",
+)
+
+
+def _pattern_covers_type(pattern: str, kind: str, account: str) -> bool:
+    """Does one IAM resource pattern cover `arn:aws:ec2:<any-region>:<account>:<kind>/*`?
+
+    Region is ignored on purpose: a grant scoped to one region still allows
+    launching there. Account must be "*" or the principal's own account.
+    """
+    if pattern == "*":
+        return True
+    parts = pattern.split(":", 5)
+    if len(parts) != 6 or parts[0] != "arn" or parts[1] != "aws" or parts[2] != "ec2":
+        return False
+    if parts[4] not in ("*", account):
+        return False
+    tail = parts[5].lower()
+    return tail == "*" or fnmatchcase(f"{kind}/*", tail) or fnmatchcase(kind, tail)
+
+
+def _covers_launch_type(st: Statement, kind: str, account: str) -> bool:
+    if st.not_resources:
+        # Same worst-case semantics as covers_resource("*"): an Allow counts,
+        # a Deny does not (it leaves the listed exceptions open).
+        return st.effect == "Allow"
+    return any(_pattern_covers_type(p, kind, account) for p in st.resources)
+
+
+def _type_allowed(p: Principal, kind: str) -> bool:
+    """ec2:RunInstances on one resource type, honouring unconditional Denies."""
+    allowed = False
+    for st in p.statements:
+        if not st.covers_action("ec2:RunInstances") or not _covers_launch_type(st, kind, p.account_id):
+            continue
+        if st.effect == "Deny" and not st.has_condition:
+            return False
+        if st.effect == "Allow":
+            allowed = True
+    return allowed
+
+
+def can_run_instances(p: Principal) -> bool:
+    """May `p` launch an EC2 instance? True for Resource "*" and for scoped
+    grants covering every resource type a standard launch touches."""
+    return all(_type_allowed(p, kind) for kind in _LAUNCH_TYPES)
+
+
+def _launch_sources(p: Principal) -> list[str]:
+    """Policies granting ec2:RunInstances on at least one launch resource type."""
+    return sorted(
+        {
+            st.source
+            for st in p.statements
+            if st.effect == "Allow"
+            and st.covers_action("ec2:RunInstances")
+            and any(_covers_launch_type(st, kind, p.account_id) for kind in _LAUNCH_TYPES)
+        }
+    )
 
 
 def run(account: Account, graph) -> list[Finding]:
@@ -23,7 +95,7 @@ def run(account: Account, graph) -> list[Finding]:
     for p in principals:
         if p.is_admin:
             continue
-        if not p.can("ec2:RunInstances", "*"):
+        if not can_run_instances(p):
             continue
         admin_roles = [
             r
@@ -42,7 +114,7 @@ def run(account: Account, graph) -> list[Finding]:
                 for r in admin_roles
                 for s in grant_sources(p, "iam:PassRole", r.arn)
             }
-            | set(grant_sources(p, "ec2:RunInstances", "*"))
+            | set(_launch_sources(p))
         )
         if lang() == "en":
             story = (

@@ -59,6 +59,8 @@ def test_results_reads_expectations_from_fixture_metadata():
         "scenario_l_s3_public",
         "scenario_n_imdsv1",
         "scenario_o_imdsv1_required",
+        "scenario_p_passrole_ec2_scoped",
+        "scenario_q_passrole_ec2_partial",
     }
     # Same numbers the old hard-coded table produced.
     assert rows["scenario_a_lambda_privesc"]["paths"] == 1

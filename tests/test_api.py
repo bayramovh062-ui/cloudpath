@@ -34,6 +34,8 @@ def test_samples_list_and_get():
         "scenario_l_s3_public",
         "scenario_n_imdsv1",
         "scenario_o_imdsv1_required",
+        "scenario_p_passrole_ec2_scoped",
+        "scenario_q_passrole_ec2_partial",
     }
     assert "UserDetailList" in sample("scenario_a_lambda_privesc")
     assert client.get("/samples/nope").status_code == 404
@@ -104,7 +106,8 @@ def test_results_table_is_measured_not_hardcoded():
         "scenario_e_assume_no_permission", "scenario_f_passrole_ec2",
         "scenario_g_passrole_ec2_no_trust", "scenario_h_cloudtrail_evasion",
         "scenario_i_cloudtrail_denied", "scenario_k_lambda_env_clean",
-        "scenario_o_imdsv1_required",
+        "scenario_o_imdsv1_required", "scenario_p_passrole_ec2_scoped",
+        "scenario_q_passrole_ec2_partial",
     }
     manual_open = {
         "scenario_j_lambda_env_secrets", "scenario_l_s3_public", "scenario_n_imdsv1",

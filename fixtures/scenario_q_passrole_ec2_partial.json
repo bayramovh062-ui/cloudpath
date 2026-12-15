@@ -1,0 +1,87 @@
+{
+  "_meta": {
+    "synthetic": true,
+    "scenario": "Q",
+    "description": "Synthetic negative case: a deploy user may pass an EC2-trusted administrator role, but ec2:RunInstances is scoped to only SOME of the resource types a launch needs (missing volume and network-interface). The launch would be denied by IAM, so no PassRole+RunInstances path may be reported. No real accounts, keys or data.",
+    "expected_findings": [],
+    "expected_total": 0
+  },
+  "UserDetailList": [
+    {
+      "UserName": "deploy-partial",
+      "UserId": "AIDAPART1AL000001",
+      "Arn": "arn:aws:iam::111122223333:user/deploy-partial",
+      "Path": "/",
+      "CreateDate": "2026-01-01T00:00:00+00:00",
+      "PasswordLastUsed": "2026-01-02T00:00:00+00:00",
+      "GroupList": [],
+      "UserPolicyList": [
+        {
+          "PolicyName": "PartialLaunchPermissions",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Sid": "LaunchWithPrivilegedRole",
+                "Effect": "Allow",
+                "Action": [
+                  "iam:PassRole",
+                  "ec2:RunInstances"
+                ],
+                "Resource": [
+                  "arn:aws:iam::111122223333:role/scoped-admin-role",
+                  "arn:aws:ec2:*:111122223333:instance/*",
+                  "arn:aws:ec2:*:111122223333:image/*",
+                  "arn:aws:ec2:*:111122223333:subnet/*",
+                  "arn:aws:ec2:*:111122223333:security-group/*"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "AttachedManagedPolicies": []
+    }
+  ],
+  "GroupDetailList": [],
+  "RoleDetailList": [
+    {
+      "RoleName": "scoped-admin-role",
+      "RoleId": "AROASC0PED0000001",
+      "Arn": "arn:aws:iam::111122223333:role/scoped-admin-role",
+      "Path": "/",
+      "CreateDate": "2026-01-01T00:00:00+00:00",
+      "AssumeRolePolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ec2.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "RolePolicyList": [
+        {
+          "PolicyName": "ScopedRoleAdmin",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+              {
+                "Effect": "Allow",
+                "Action": "*",
+                "Resource": "*"
+              }
+            ]
+          }
+        }
+      ],
+      "AttachedManagedPolicies": []
+    }
+  ],
+  "Policies": [],
+  "InstanceProfileList": [],
+  "IsTruncated": false
+}
